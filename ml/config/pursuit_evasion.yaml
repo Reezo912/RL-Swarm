@@ -1,0 +1,421 @@
+# V2 Realistic Hierarchical 4v1 C-UAS Co-Evolution (60M Interceptor / 15M Intruder, ~8-9h on 64 parallel arenas):
+#   - Realistic C-UAS Physics: Agile Interceptors (23 m/s, TWR 3.65, tilt 52 deg) vs Payload Intruder (16.5-18.9 m/s, TWR 2.40)
+#   - Realistic Sensors: 37-ray solid-state 3D ToF/Depth (hyperbolic d/(d+8m), IMU 0.90) + Intruder frontal 120deg FPV & 18m passive RF
+#   - Short-range (<3.5m) 3D CBF Safety Shield with RL intervention penalty -> ~0% crashes & clean early anticipation
+#   - Recurrent LSTM Memory (256 Interceptor / 128 Intruder) for urban building occlusion tracking & block-circling memory
+#   - Anti-Collapse Hyperparameters: beta_schedule: constant + lr_schedule: constant + 4:1 matched buffer_size (49152 vs 12288)
+behaviors:
+  InterceptorDrone:
+    trainer_type: poca
+    hyperparameters:
+      batch_size: 2048
+      buffer_size: 49152
+      learning_rate: 2.5e-4
+      beta: 1.5e-2
+      epsilon: 0.2
+      lambd: 0.95
+      num_epoch: 3
+      learning_rate_schedule: constant
+      beta_schedule: constant
+    network_settings:
+      normalize: true
+      hidden_units: 256
+      num_layers: 2
+      vis_encode_type: simple
+      memory:
+        sequence_length: 64
+        memory_size: 256
+    reward_signals:
+      extrinsic:
+        gamma: 0.995
+        strength: 1.0
+    keep_checkpoints: 20
+    checkpoint_interval: 1000000
+    max_steps: 60000000
+    time_horizon: 192
+    summary_freq: 40000
+    threaded: false
+    self_play:
+      save_steps: 120000
+      team_change: 480000
+      swap_steps: 120000
+      window: 14
+      play_against_latest_model_ratio: 0.5
+      initial_elo: 1200.0
+
+  IntruderDrone:
+    trainer_type: ppo
+    hyperparameters:
+      batch_size: 1024
+      buffer_size: 12288
+      learning_rate: 2.5e-4
+      beta: 5.0e-3
+      epsilon: 0.2
+      lambd: 0.95
+      num_epoch: 3
+      learning_rate_schedule: constant
+      beta_schedule: constant
+    network_settings:
+      normalize: true
+      hidden_units: 256
+      num_layers: 2
+      vis_encode_type: simple
+      memory:
+        sequence_length: 64
+        memory_size: 128
+    reward_signals:
+      extrinsic:
+        gamma: 0.995
+        strength: 1.0
+    keep_checkpoints: 20
+    checkpoint_interval: 250000
+    max_steps: 15000000
+    time_horizon: 192
+    summary_freq: 10000
+    threaded: false
+    self_play:
+      save_steps: 30000
+      team_change: 120000
+      swap_steps: 30000
+      window: 14
+      play_against_latest_model_ratio: 0.5
+      initial_elo: 1200.0
+
+environment_parameters:
+  num_buildings:
+    curriculum:
+      - name: Stage1_OpenRealCities
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.14
+        value:
+          sampler_type: uniform
+          sampler_parameters:
+            min_value: 14.0
+            max_value: 20.0
+      - name: Stage2_MidRealCities
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.38
+        value:
+          sampler_type: uniform
+          sampler_parameters:
+            min_value: 28.0
+            max_value: 38.0
+      - name: Stage3to4_AllDenseRealCities
+        value:
+          sampler_type: uniform
+          sampler_parameters:
+            min_value: 42.0
+            max_value: 56.0
+
+  num_bridges_tunnels:
+    curriculum:
+      - name: Stage1_IntroArch
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.14
+        value:
+          sampler_type: uniform
+          sampler_parameters:
+            min_value: 3.0
+            max_value: 4.0
+      - name: Stage2_SkybridgesAndTunnels
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.38
+        value:
+          sampler_type: uniform
+          sampler_parameters:
+            min_value: 7.0
+            max_value: 10.0
+      - name: Stage3to4_Full3DCorridors
+        value:
+          sampler_type: uniform
+          sampler_parameters:
+            min_value: 12.0
+            max_value: 16.0
+
+  num_hazard_zones:
+    curriculum:
+      - name: Stage1_NoHazards
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.14
+        value: 0.0
+      - name: Stage2_DualJammers
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.38
+        value: 2.0
+      - name: Stage3to4_MultiJammer
+        value:
+          sampler_type: uniform
+          sampler_parameters:
+            min_value: 3.0
+            max_value: 5.0
+
+  num_target_zones:
+    curriculum:
+      - name: Stage1_SingleTarget
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.14
+        value: 1.0
+      - name: Stage2_DualCompactCompound
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.38
+        value: 2.0
+      - name: Stage3_DualCompactStealth
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.70
+        value: 2.0
+      - name: Stage4_MultiTargetCompound
+        value:
+          sampler_type: uniform
+          sampler_parameters:
+            min_value: 2.0
+            max_value: 3.0
+
+  wind_strength:
+    curriculum:
+      - name: Stage1_CalmAir
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.14
+        value: 0.5
+      - name: Stage2_ModerateWind
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.38
+        value:
+          sampler_type: uniform
+          sampler_parameters:
+            min_value: 1.5
+            max_value: 3.0
+      - name: Stage3to4_TurbulentGusts
+        value:
+          sampler_type: uniform
+          sampler_parameters:
+            min_value: 2.8
+            max_value: 5.2
+
+  spawn_distance_scale:
+    curriculum:
+      - name: Stage1_CloseEngagements
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.14
+        value: 0.0
+      - name: Stage2_MidRangeBridge
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.38
+        value: 0.35
+      - name: Stage3_OuterStealthApproach
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.70
+        value: 0.72
+      - name: Stage4_Full315mPerimeter
+        value: 1.0
+
+  capture_radius:
+    curriculum:
+      - name: Stage1_GenerousCapture
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.14
+        value: 5.0
+      - name: Stage2_BridgeCapture
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.38
+        value: 4.4
+      - name: Stage3_TacticalCapture
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.70
+        value: 4.0
+      - name: Stage4_RealisticCUASCapture
+        value: 3.8
+
+  intruder_speed_ratio:
+    curriculum:
+      - name: Stage1_InterceptorEdge
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.14
+        value: 0.72
+      - name: Stage2_ClosePursuit
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.38
+        value: 0.76
+      - name: Stage3_StealthApproach
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.70
+        value: 0.76
+      - name: Stage4_RealisticCUASAsymmetry
+        value: 0.76
+
+  shaping_weight:
+    curriculum:
+      - name: Stage1_StrongBootstrap
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.14
+        value: 1.0
+      - name: Stage2_BridgeGuidance
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.38
+        value: 0.50
+      - name: Stage3_PatrolStealthDiveGuidance
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.70
+        value: 0.25
+      - name: Stage4_PureOutcomeELO
+        value: 0.0
+
+  occlusion_enabled:
+    curriculum:
+      - name: Stage1to2_FullIntel
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.38
+        value: 0.0
+      - name: Stage3to4_RealSensorsAndFpvIntruder
+        value: 1.0
+
+  blind_start:
+    curriculum:
+      - name: Stage1to2_InitialTrack
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.38
+        value: 0.0
+      - name: Stage3to4_NoContactSurveillance
+        value: 1.0
+
+  sensor_noise_scale:
+    curriculum:
+      - name: Stage1_CleanSensors
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.14
+        value: 0.1
+      - name: Stage2_LightRadarNoise
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.38
+        value: 0.5
+      - name: Stage3to4_RealisticNoise
+        value: 1.0
+
+  num_vehicles:
+    curriculum:
+      - name: Stage1_EmptyStreets
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.14
+        value: 0.0
+      - name: Stage2_ModerateTraffic
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.38
+        value: 24.0
+      - name: Stage3to4_DenseUrbanTrafficAndClutter
+        value:
+          sampler_type: uniform
+          sampler_parameters:
+            min_value: 44.0
+            max_value: 64.0
+
+  sim_to_real_scale:
+    curriculum:
+      - name: Stage1_SmoothBootstrap
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.14
+        value: 0.15
+      - name: Stage2_MidSimToReal
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.38
+        value: 0.45
+      - name: Stage3_StrongSimToReal
+        completion_criteria:
+          measure: progress
+          behavior: IntruderDrone
+          min_lesson_length: 100
+          threshold: 0.70
+        value: 0.80
+      - name: Stage4_FullRealWorldFidelity
+        value: 1.0

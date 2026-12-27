@@ -1,0 +1,59 @@
+# Unity generated folders
+unity-project/[Ll]ibrary/
+unity-project/[Tt]emp/
+unity-project/[Oo]bj/
+unity-project/[Bb]uild/
+unity-project/[Bb]uilds/
+unity-project/[Ll]ogs/
+unity-project/[Uu]ser[Ss]ettings/
+unity-project/MemoryCaptures/
+unity-project/Recordings/
+unity-project/.vscode/
+unity-project/mono_crash.*
+unity-project/*.csproj
+unity-project/*.unityproj
+unity-project/*.sln
+unity-project/*.slnx
+unity-project/*.suo
+unity-project/*.tmp
+unity-project/*.user
+unity-project/*.userprefs
+unity-project/*.pidb
+unity-project/*.booproj
+unity-project/*.svd
+unity-project/*.pdb
+unity-project/*.mdb
+unity-project/*.opendb
+unity-project/*.VC.db
+unity-project/*.pidb.meta
+unity-project/*.pdb.meta
+unity-project/*.mdb.meta
+unity-project/sysinfo.txt
+unity-project/*.apk
+unity-project/*.aab
+unity-project/*.unitypackage
+unity-project/*.app
+unity-project/crashlytics-build.properties
+
+# Secrets / local Cesium Ion API credentials
+unity-project/Assets/CesiumSettings/Resources/CesiumIonServers/
+unity-project/Assets/CesiumSettings/Resources/CesiumIonServers.meta
+
+# Procedurally generated OSM+DEM meshes & prefabs (regenerated from Assets/Resources/OsmDistricts/*.json via RL-Swarm menu)
+unity-project/Assets/Meshes/OsmDistricts/
+unity-project/Assets/Meshes/OsmDistricts.meta
+unity-project/Assets/Prefabs/OsmDistricts/
+unity-project/Assets/Prefabs/OsmDistricts.meta
+
+# Headless/standalone builds
+builds/
+
+# ML-Agents training outputs, TensorBoard logs & tile download cache
+ml/results/
+ml/.asset_cache/
+results/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.DS_Store

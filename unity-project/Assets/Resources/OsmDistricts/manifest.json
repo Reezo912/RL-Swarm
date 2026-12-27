@@ -1,0 +1,84 @@
+{
+  "districts": [
+    {
+      "id": "madrid_atocha_delicias",
+      "displayName": "Madrid - Atocha, Vias & Delicias",
+      "difficulty": 2
+    },
+    {
+      "id": "madrid_nuevos_ministerios",
+      "displayName": "Madrid - Nuevos Ministerios & AZCA",
+      "difficulty": 3
+    },
+    {
+      "id": "bilbao_abando_ria",
+      "displayName": "Bilbao - Ria, Puentes & Abando",
+      "difficulty": 1
+    },
+    {
+      "id": "paris_bastille",
+      "displayName": "Paris - Place de la Bastille & Canal",
+      "difficulty": 2
+    },
+    {
+      "id": "london_borough_viaducts",
+      "displayName": "London - Borough Rail Viaducts & Shard",
+      "difficulty": 3
+    },
+    {
+      "id": "tokyo_shibuya",
+      "displayName": "Tokyo - Shibuya Scramble & Overpass",
+      "difficulty": 3
+    },
+    {
+      "id": "barcelona_clot_diagonal",
+      "displayName": "Barcelona - Clot, Diagonal & Tranvia",
+      "difficulty": 1
+    },
+    {
+      "id": "zurich_limmat_rail",
+      "displayName": "Zurich - Limmat Bridges, Trams & Old Town",
+      "difficulty": 2
+    },
+    {
+      "id": "lisbon_baixa_chiado",
+      "displayName": "Lisbon - Baixa, Rossio & Chiado Hills",
+      "difficulty": 3
+    },
+    {
+      "id": "san_francisco_nob_hill",
+      "displayName": "San Francisco - Nob Hill & Financial",
+      "difficulty": 3
+    },
+    {
+      "id": "granada_centro_albaicin",
+      "displayName": "Granada - Darro Valley & Albaicin",
+      "difficulty": 2
+    },
+    {
+      "id": "rome_trastevere_tiber",
+      "displayName": "Rome - Tiber Bridges & Trastevere",
+      "difficulty": 2
+    },
+    {
+      "id": "seoul_gangnam_teheran",
+      "displayName": "Seoul - Gangnam & Teheran-ro",
+      "difficulty": 2
+    },
+    {
+      "id": "new_york_midtown_east",
+      "displayName": "New York - Midtown & Grand Central",
+      "difficulty": 3
+    },
+    {
+      "id": "edinburgh_old_town",
+      "displayName": "Edinburgh - Old Town Ridge & Bridges",
+      "difficulty": 3
+    },
+    {
+      "id": "prague_malastrana_vltava",
+      "displayName": "Prague - Vltava Bridges & Mala Strana",
+      "difficulty": 1
+    }
+  ]
+}
