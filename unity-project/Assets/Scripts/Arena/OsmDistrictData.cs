@@ -66,6 +66,7 @@ namespace RLSwarm.Arena
         public float lat;
         public float lon;
         public int difficulty = 2;
+        public string split = "train";
         public float arenaSize = 550f;
         public List<OsmBuildingData> buildings = new List<OsmBuildingData>();
         public List<OsmRoadData> roads = new List<OsmRoadData>();
@@ -87,6 +88,7 @@ namespace RLSwarm.Arena
         public string id;
         public string displayName;
         public int difficulty;
+        public string split = "train";
     }
 
     [Serializable]

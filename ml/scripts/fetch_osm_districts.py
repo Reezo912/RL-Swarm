@@ -170,6 +170,44 @@ DISTRICTS = [
         "lon": 14.4095,
         "difficulty": 1,
         "defaultHeight": 21.0,
+        "split": "train",
+    },
+    # --- Zero-shot hold-out evaluation districts (never sampled during training; district_split=1) ---
+    {
+        "id": "hong_kong_central_midlevels",
+        "displayName": "Hong Kong - Central & Mid-Levels Slope (Eval)",
+        "lat": 22.2800,
+        "lon": 114.1558,
+        "difficulty": 3,
+        "defaultHeight": 52.0,
+        "split": "eval",
+    },
+    {
+        "id": "amsterdam_jordaan_canals",
+        "displayName": "Amsterdam - Jordaan Canals & Bridges (Eval)",
+        "lat": 52.3745,
+        "lon": 4.8838,
+        "difficulty": 2,
+        "defaultHeight": 17.5,
+        "split": "eval",
+    },
+    {
+        "id": "istanbul_galata_karakoy",
+        "displayName": "Istanbul - Galata Ridge & Golden Horn (Eval)",
+        "lat": 41.0256,
+        "lon": 28.9741,
+        "difficulty": 3,
+        "defaultHeight": 21.0,
+        "split": "eval",
+    },
+    {
+        "id": "chicago_loop_river",
+        "displayName": "Chicago - Loop L-Viaducts & River Canyon (Eval)",
+        "lat": 41.8868,
+        "lon": -87.6308,
+        "difficulty": 3,
+        "defaultHeight": 45.5,
+        "split": "eval",
     },
 ]
 
@@ -1137,6 +1175,7 @@ def attach_dem_to_district(district: dict[str, Any], lat0: float, lon0: float) -
 def main() -> None:
     parser = argparse.ArgumentParser(description="Fetch real OSM + DEM elevation districts for RL-Swarm.")
     parser.add_argument("--refresh-existing", action="store_true", help="Re-query Overpass even if district JSON exists.")
+    parser.add_argument("--refresh-dem", action="store_true", help="Re-fetch Terrarium DEM even if elevationGrid already exists.")
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parents[2]
@@ -1150,33 +1189,47 @@ def main() -> None:
 
     manifest = []
     for idx, cfg in enumerate(DISTRICTS):
+        split = cfg.get("split", "train")
         out_path = out_dir / f"{cfg['id']}.json"
         reused_osm = False
         if out_path.exists() and not args.refresh_existing:
             district = json.loads(out_path.read_text(encoding="utf-8"))
             reused_osm = True
-            print(f"[{idx + 1}/{len(DISTRICTS)}] Adding real DEM to existing OSM: {cfg['displayName']}...", flush=True)
         else:
-            print(f"[{idx + 1}/{len(DISTRICTS)}] Fetching OSM + DEM: {cfg['displayName']} ({cfg['lat']}, {cfg['lon']})...", flush=True)
+            print(f"[{idx + 1}/{len(DISTRICTS)}] Fetching OSM + DEM ({split}): {cfg['displayName']} ({cfg['lat']}, {cfg['lon']})...", flush=True)
             raw = query_overpass(cfg["lat"], cfg["lon"])
             district = process_district(cfg, raw)
 
-        eff_max, raw_relief = attach_dem_to_district(district, cfg["lat"], cfg["lon"])
+        district["split"] = split
+        has_dem = isinstance(district.get("elevationGrid"), list) and len(district["elevationGrid"]) == DEM_GRID_SIZE * DEM_GRID_SIZE
+        if args.refresh_dem or not has_dem:
+            eff_max, raw_relief = attach_dem_to_district(district, cfg["lat"], cfg["lon"])
+        else:
+            eff_max = float(district.get("maxElevation", 0.0))
+            raw_relief = eff_max
+
         out_path.write_text(json.dumps(district, separators=(",", ":")), encoding="utf-8")
         st = district.get("stats", {})
         print(
-            f"    -> {out_path.name} ({out_path.stat().st_size // 1024} KB) | "
+            f"    [{split:5s}] {out_path.name} ({out_path.stat().st_size // 1024} KB) | "
             f"DEM relief={eff_max:.1f}m (raw {raw_relief:.1f}m) | "
             f"bldgs={st.get('innerBuildings', '?')}+{st.get('outerSkylineBuildings', '?')}out | "
             f"roads={st.get('roads', '?')} | bridges={st.get('elevatedBridges', '?')} | pads={st.get('helipadCandidates', '?')}",
             flush=True,
         )
-        manifest.append({"id": cfg["id"], "displayName": cfg["displayName"], "difficulty": cfg["difficulty"]})
+        manifest.append({
+            "id": cfg["id"],
+            "displayName": cfg["displayName"],
+            "difficulty": cfg["difficulty"],
+            "split": split,
+        })
         if not reused_osm and idx < len(DISTRICTS) - 1:
             time.sleep(2.5)
 
     (out_dir / "manifest.json").write_text(json.dumps({"districts": manifest}, indent=2), encoding="utf-8")
-    print(f"\n[OK] All {len(manifest)} real 550m OSM + DEM districts saved to {out_dir}")
+    n_train = sum(1 for m in manifest if m["split"] == "train")
+    n_eval = sum(1 for m in manifest if m["split"] == "eval")
+    print(f"\n[OK] All {len(manifest)} real 550m OSM + DEM districts saved ({n_train} train, {n_eval} hold-out eval) to {out_dir}")
 
 
 if __name__ == "__main__":

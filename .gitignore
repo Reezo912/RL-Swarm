@@ -57,3 +57,6 @@ __pycache__/
 .venv/
 .pytest_cache/
 .DS_Store
+edge/cpp_onnx_runner/build/
+.pytest_cache/
+

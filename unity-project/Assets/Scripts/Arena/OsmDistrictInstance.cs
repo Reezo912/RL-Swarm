@@ -13,6 +13,7 @@ namespace RLSwarm.Arena
         public string districtId;
         public string displayName;
         public int difficulty = 2;
+        public bool isHoldoutEval;
         public int innerBuildingCount;
         public int elevatedStructureCount;
         public int treeCount;

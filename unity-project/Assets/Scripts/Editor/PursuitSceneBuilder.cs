@@ -827,7 +827,8 @@ namespace RLSwarm.Editor
             BuildDemoSceneInternal(osmPrefabs);
             BuildCesiumPhotogrammetryShowcaseSceneInternal(osmPrefabs);
             BuildLinuxTrainingExecutable();
-            Debug.Log($"[RL-Swarm] All V2 prefabs ({osmPrefabs.Count} real OSM+DEM cities), Training/Demo/Cesium scenes, and Linux binary rebuilt cleanly.");
+            EditorSceneManager.OpenScene($"{ScenesDir}/PursuitDemo.unity", OpenSceneMode.Single);
+            Debug.Log($"[RL-Swarm] All V2 prefabs ({osmPrefabs.Count} real OSM+DEM cities), Training/Demo/Cesium scenes, and Linux binary rebuilt cleanly. Opened PursuitDemo.unity.");
         }
 
         private static void AssignModelToPrefab(string prefabPath, string modelPath)

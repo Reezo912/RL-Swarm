@@ -47,7 +47,31 @@ namespace RLSwarm.Arena
         [Tooltip("Maximum wait timeout (s) so offline/slow connections never deadlock.")]
         public float maxLoadWaitSeconds = 25.0f;
 
-        [Header("Exact GPS Coordinates of the 8 Real OSM Cities")]
+        private static readonly RealCityGpsAnchor[] DefaultCityAnchors =
+        {
+            new RealCityGpsAnchor { districtId = "madrid_atocha_delicias", displayName = "Madrid - Atocha, Vias & Delicias", latitude = 40.4024, longitude = -3.6888, ellipsoidHeightMeters = 660.0 },
+            new RealCityGpsAnchor { districtId = "madrid_nuevos_ministerios", displayName = "Madrid - Nuevos Ministerios & AZCA", latitude = 40.4464, longitude = -3.6948, ellipsoidHeightMeters = 755.0 },
+            new RealCityGpsAnchor { districtId = "bilbao_abando_ria", displayName = "Bilbao - Ria, Puentes & Abando", latitude = 43.2616, longitude = -2.9278, ellipsoidHeightMeters = 62.0 },
+            new RealCityGpsAnchor { districtId = "paris_bastille", displayName = "Paris - Place de la Bastille & Canal", latitude = 48.8532, longitude = 2.3692, ellipsoidHeightMeters = 80.0 },
+            new RealCityGpsAnchor { districtId = "london_borough_viaducts", displayName = "London - Borough Rail Viaducts & Shard", latitude = 51.5042, longitude = -0.0888, ellipsoidHeightMeters = 54.0 },
+            new RealCityGpsAnchor { districtId = "tokyo_shibuya", displayName = "Tokyo - Shibuya Scramble & Overpass", latitude = 35.6596, longitude = 139.6998, ellipsoidHeightMeters = 55.0 },
+            new RealCityGpsAnchor { districtId = "barcelona_clot_diagonal", displayName = "Barcelona - Clot, Diagonal & Tranvia", latitude = 41.4068, longitude = 2.1892, ellipsoidHeightMeters = 67.0 },
+            new RealCityGpsAnchor { districtId = "zurich_limmat_rail", displayName = "Zurich - Limmat Bridges, Trams & Old Town", latitude = 47.3765, longitude = 8.5418, ellipsoidHeightMeters = 455.0 },
+            new RealCityGpsAnchor { districtId = "lisbon_baixa_chiado", displayName = "Lisbon - Baixa, Rossio & Chiado Hills", latitude = 38.7117, longitude = -9.1394, ellipsoidHeightMeters = 87.0 },
+            new RealCityGpsAnchor { districtId = "san_francisco_nob_hill", displayName = "San Francisco - Nob Hill & Financial", latitude = 37.7918, longitude = -122.4112, ellipsoidHeightMeters = 56.0 },
+            new RealCityGpsAnchor { districtId = "granada_centro_albaicin", displayName = "Granada - Darro Valley & Albaicin", latitude = 37.1778, longitude = -3.5955, ellipsoidHeightMeters = 756.0 },
+            new RealCityGpsAnchor { districtId = "rome_trastevere_tiber", displayName = "Rome - Tiber Bridges & Trastevere", latitude = 41.8902, longitude = 12.4730, ellipsoidHeightMeters = 74.0 },
+            new RealCityGpsAnchor { districtId = "seoul_gangnam_teheran", displayName = "Seoul - Gangnam & Teheran-ro", latitude = 37.5008, longitude = 127.0366, ellipsoidHeightMeters = 95.0 },
+            new RealCityGpsAnchor { districtId = "new_york_midtown_east", displayName = "New York - Midtown & Grand Central", latitude = 40.7527, longitude = -73.9772, ellipsoidHeightMeters = -15.0 },
+            new RealCityGpsAnchor { districtId = "edinburgh_old_town", displayName = "Edinburgh - Old Town Ridge & Bridges", latitude = 55.9501, longitude = -3.1883, ellipsoidHeightMeters = 139.0 },
+            new RealCityGpsAnchor { districtId = "prague_malastrana_vltava", displayName = "Prague - Vltava Bridges & Mala Strana", latitude = 50.0875, longitude = 14.4095, ellipsoidHeightMeters = 236.0 },
+            new RealCityGpsAnchor { districtId = "hong_kong_central_midlevels", displayName = "Hong Kong - Central & Mid-Levels Slope (Eval)", latitude = 22.2800, longitude = 114.1558, ellipsoidHeightMeters = 53.0 },
+            new RealCityGpsAnchor { districtId = "amsterdam_jordaan_canals", displayName = "Amsterdam - Jordaan Canals & Bridges (Eval)", latitude = 52.3745, longitude = 4.8838, ellipsoidHeightMeters = 51.7 },
+            new RealCityGpsAnchor { districtId = "istanbul_galata_karakoy", displayName = "Istanbul - Galata Ridge & Golden Horn (Eval)", latitude = 41.0256, longitude = 28.9741, ellipsoidHeightMeters = 89.1 },
+            new RealCityGpsAnchor { districtId = "chicago_loop_river", displayName = "Chicago - Loop L-Viaducts & River Canyon (Eval)", latitude = 41.8868, longitude = -87.6308, ellipsoidHeightMeters = 147.0 },
+        };
+
+        [Header("Exact GPS Coordinates of the 16 Real OSM Cities")]
         public RealCityGpsAnchor[] cityAnchors =
         {
             new RealCityGpsAnchor { districtId = "madrid_atocha_delicias", displayName = "Madrid - Atocha, Vias & Delicias", latitude = 40.4024, longitude = -3.6888, ellipsoidHeightMeters = 660.0 },
@@ -58,6 +82,18 @@ namespace RLSwarm.Arena
             new RealCityGpsAnchor { districtId = "tokyo_shibuya", displayName = "Tokyo - Shibuya Scramble & Overpass", latitude = 35.6596, longitude = 139.6998, ellipsoidHeightMeters = 55.0 },
             new RealCityGpsAnchor { districtId = "barcelona_clot_diagonal", displayName = "Barcelona - Clot, Diagonal & Tranvia", latitude = 41.4068, longitude = 2.1892, ellipsoidHeightMeters = 67.0 },
             new RealCityGpsAnchor { districtId = "zurich_limmat_rail", displayName = "Zurich - Limmat Bridges, Trams & Old Town", latitude = 47.3765, longitude = 8.5418, ellipsoidHeightMeters = 455.0 },
+            new RealCityGpsAnchor { districtId = "lisbon_baixa_chiado", displayName = "Lisbon - Baixa, Rossio & Chiado Hills", latitude = 38.7117, longitude = -9.1394, ellipsoidHeightMeters = 87.0 },
+            new RealCityGpsAnchor { districtId = "san_francisco_nob_hill", displayName = "San Francisco - Nob Hill & Financial", latitude = 37.7918, longitude = -122.4112, ellipsoidHeightMeters = 56.0 },
+            new RealCityGpsAnchor { districtId = "granada_centro_albaicin", displayName = "Granada - Darro Valley & Albaicin", latitude = 37.1778, longitude = -3.5955, ellipsoidHeightMeters = 756.0 },
+            new RealCityGpsAnchor { districtId = "rome_trastevere_tiber", displayName = "Rome - Tiber Bridges & Trastevere", latitude = 41.8902, longitude = 12.4730, ellipsoidHeightMeters = 74.0 },
+            new RealCityGpsAnchor { districtId = "seoul_gangnam_teheran", displayName = "Seoul - Gangnam & Teheran-ro", latitude = 37.5008, longitude = 127.0366, ellipsoidHeightMeters = 95.0 },
+            new RealCityGpsAnchor { districtId = "new_york_midtown_east", displayName = "New York - Midtown & Grand Central", latitude = 40.7527, longitude = -73.9772, ellipsoidHeightMeters = -15.0 },
+            new RealCityGpsAnchor { districtId = "edinburgh_old_town", displayName = "Edinburgh - Old Town Ridge & Bridges", latitude = 55.9501, longitude = -3.1883, ellipsoidHeightMeters = 139.0 },
+            new RealCityGpsAnchor { districtId = "prague_malastrana_vltava", displayName = "Prague - Vltava Bridges & Mala Strana", latitude = 50.0875, longitude = 14.4095, ellipsoidHeightMeters = 236.0 },
+            new RealCityGpsAnchor { districtId = "hong_kong_central_midlevels", displayName = "Hong Kong - Central & Mid-Levels Slope (Eval)", latitude = 22.2800, longitude = 114.1558, ellipsoidHeightMeters = 53.0 },
+            new RealCityGpsAnchor { districtId = "amsterdam_jordaan_canals", displayName = "Amsterdam - Jordaan Canals & Bridges (Eval)", latitude = 52.3745, longitude = 4.8838, ellipsoidHeightMeters = 51.7 },
+            new RealCityGpsAnchor { districtId = "istanbul_galata_karakoy", displayName = "Istanbul - Galata Ridge & Golden Horn (Eval)", latitude = 41.0256, longitude = 28.9741, ellipsoidHeightMeters = 89.1 },
+            new RealCityGpsAnchor { districtId = "chicago_loop_river", displayName = "Chicago - Loop L-Viaducts & River Canyon (Eval)", latitude = 41.8868, longitude = -87.6308, ellipsoidHeightMeters = 147.0 },
         };
 
         private string _activeDistrictId = "madrid_atocha_delicias";
@@ -152,22 +188,48 @@ namespace RLSwarm.Arena
             ApplyActiveCityOrigin(triggerWaitGate: waitForTilesBeforeStarting && !Application.isBatchMode);
         }
 
+        private bool TryFindCityAnchor(string districtId, out RealCityGpsAnchor anchor)
+        {
+            if (cityAnchors != null)
+            {
+                for (int i = 0; i < cityAnchors.Length; i++)
+                {
+                    if (string.Equals(cityAnchors[i].districtId, districtId, StringComparison.OrdinalIgnoreCase))
+                    {
+                        anchor = cityAnchors[i];
+                        return true;
+                    }
+                }
+            }
+            // Fallback for scenes serialized before new districts were added to cityAnchors
+            for (int i = 0; i < DefaultCityAnchors.Length; i++)
+            {
+                if (string.Equals(DefaultCityAnchors[i].districtId, districtId, StringComparison.OrdinalIgnoreCase))
+                {
+                    anchor = DefaultCityAnchors[i];
+                    return true;
+                }
+            }
+            anchor = default;
+            return false;
+        }
+
         private void ApplyActiveCityOrigin(bool triggerWaitGate)
         {
             DiscoverCesiumComponentsIfNeeded();
             if (cesiumGeoreference == null) return;
 
-            for (int i = 0; i < cityAnchors.Length; i++)
+            if (TryFindCityAnchor(_activeDistrictId, out RealCityGpsAnchor anchor))
             {
-                if (string.Equals(cityAnchors[i].districtId, _activeDistrictId, StringComparison.OrdinalIgnoreCase))
-                {
-                    SetGeoreferenceOrigin(
-                        cityAnchors[i].longitude,
-                        cityAnchors[i].latitude,
-                        cityAnchors[i].ellipsoidHeightMeters + verticalOffsetMeters);
-                    Debug.Log($"[RL-Swarm Cesium] Synced Google Photorealistic 3D Tiles -> {cityAnchors[i].displayName} ({cityAnchors[i].latitude:F4}, {cityAnchors[i].longitude:F4}, H={cityAnchors[i].ellipsoidHeightMeters + verticalOffsetMeters:F1}m)");
-                    break;
-                }
+                SetGeoreferenceOrigin(
+                    anchor.longitude,
+                    anchor.latitude,
+                    anchor.ellipsoidHeightMeters + verticalOffsetMeters);
+                Debug.Log($"[RL-Swarm Cesium] Synced Google Photorealistic 3D Tiles -> {anchor.displayName} ({anchor.latitude:F4}, {anchor.longitude:F4}, H={anchor.ellipsoidHeightMeters + verticalOffsetMeters:F1}m)");
+            }
+            else
+            {
+                Debug.LogWarning($"[RL-Swarm Cesium] No GPS anchor found for district '{_activeDistrictId}'.");
             }
 
             if (triggerWaitGate && targetArena != null && cesiumTileset != null)

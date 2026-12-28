@@ -1,0 +1,1474 @@
+{
+  "generated_at_utc": "2026-12-28T09:45:58Z",
+  "interceptor_onnx": "/home/reezo/Documents/RL-swarm/unity-project/Assets/Models/InterceptorDrone.onnx",
+  "intruder_onnx": "/home/reezo/Documents/RL-swarm/unity-project/Assets/Models/IntruderDrone.onnx",
+  "episodes_per_scenario": 160,
+  "deterministic": true,
+  "results": [
+    {
+      "scenario": {
+        "name": "train_rl_shield_on",
+        "description": "16 Train Cities | MA-POCA+LSTM RL | Safety Filter ON | 4v1",
+        "interceptor_mode": "rl",
+        "district_split": 0,
+        "safety_shield": 1,
+        "active_interceptors": 4,
+        "num_hazards": 4.0,
+        "wind_strength": 4.0,
+        "num_vehicles": 54.0
+      },
+      "episodes": 160,
+      "total_collected_episodes": 160,
+      "decision_steps": 2330,
+      "elapsed_sec": 50.36,
+      "deterministic": true,
+      "seed": 42,
+      "metrics": {
+        "Pursuit/ActiveBridgesAndTunnels": {
+          "mean": 18.2875,
+          "std": 26.6036,
+          "ci95": 4.1223,
+          "n": 160
+        },
+        "Pursuit/ActiveBuildings": {
+          "mean": 725.8,
+          "std": 310.0909,
+          "ci95": 48.0491,
+          "n": 160
+        },
+        "Pursuit/ActiveHazards": {
+          "mean": 4.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/ActiveTargetZones": {
+          "mean": 2.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/AllInterceptorsCrashRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/BreachRate": {
+          "mean": 0.5563,
+          "std": 0.4984,
+          "ci95": 0.0772,
+          "n": 160
+        },
+        "Pursuit/CaptureRate": {
+          "mean": 0.35,
+          "std": 0.4785,
+          "ci95": 0.0741,
+          "n": 160
+        },
+        "Pursuit/EpisodeSteps": {
+          "mean": 1040.075,
+          "std": 409.7419,
+          "ci95": 63.4902,
+          "n": 160
+        },
+        "Pursuit/InterceptorCrashes": {
+          "mean": 0.025,
+          "std": 0.1566,
+          "ci95": 0.0243,
+          "n": 160
+        },
+        "Pursuit/IntruderCrashRate": {
+          "mean": 0.05,
+          "std": 0.2186,
+          "ci95": 0.0339,
+          "n": 160
+        },
+        "Pursuit/IntruderHazardCrashRate": {
+          "mean": 0.0187,
+          "std": 0.1361,
+          "ci95": 0.0211,
+          "n": 160
+        },
+        "Pursuit/TeamLosRatio": {
+          "mean": 0.5929,
+          "std": 0.1948,
+          "ci95": 0.0302,
+          "n": 160
+        },
+        "Pursuit/TimeoutRate": {
+          "mean": 0.025,
+          "std": 0.1566,
+          "ci95": 0.0243,
+          "n": 160
+        },
+        "Pursuit/WindStrength": {
+          "mean": 4.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Safety/InterceptorShieldActiveRate": {
+          "mean": 0.0018,
+          "std": 0.0054,
+          "ci95": 0.0008,
+          "n": 160
+        },
+        "Safety/InterceptorShieldMeanStrength": {
+          "mean": 0.0005,
+          "std": 0.0014,
+          "ci95": 0.0002,
+          "n": 160
+        },
+        "Safety/IntruderShieldActiveRate": {
+          "mean": 0.0053,
+          "std": 0.0101,
+          "ci95": 0.0016,
+          "n": 160
+        },
+        "Safety/IntruderShieldMeanStrength": {
+          "mean": 0.0027,
+          "std": 0.0058,
+          "ci95": 0.0009,
+          "n": 160
+        },
+        "Tactics/CloseFlankAngleDeg": {
+          "mean": 46.4127,
+          "std": 21.169,
+          "ci95": 3.3544,
+          "n": 153
+        },
+        "Tactics/DetectedEpisodeRate": {
+          "mean": 0.975,
+          "std": 0.1566,
+          "ci95": 0.0243,
+          "n": 160
+        },
+        "Tactics/EpisodeDurationSec": {
+          "mean": 20.8015,
+          "std": 8.1948,
+          "ci95": 1.2698,
+          "n": 160
+        },
+        "Tactics/FlankAngleDeg": {
+          "mean": 22.0559,
+          "std": 11.0779,
+          "ci95": 1.7165,
+          "n": 160
+        },
+        "Tactics/InterceptorSpreadMeters": {
+          "mean": 48.3363,
+          "std": 18.3979,
+          "ci95": 2.8508,
+          "n": 160
+        },
+        "Tactics/MeanThrustUsage": {
+          "mean": 0.3808,
+          "std": 0.0262,
+          "ci95": 0.0041,
+          "n": 160
+        },
+        "Tactics/SensorNoiseScale": {
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Tactics/SimToRealScale": {
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Tactics/TimeToFirstDetectionSec": {
+          "mean": 7.1091,
+          "std": 3.4482,
+          "ci95": 0.5411,
+          "n": 156
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "zeroshot_rl_shield_on",
+        "description": "4 Unseen Zero-Shot Cities | MA-POCA+LSTM RL | Safety Filter ON | 4v1",
+        "interceptor_mode": "rl",
+        "district_split": 1,
+        "safety_shield": 1,
+        "active_interceptors": 4,
+        "num_hazards": 4.0,
+        "wind_strength": 4.0,
+        "num_vehicles": 54.0
+      },
+      "episodes": 160,
+      "total_collected_episodes": 160,
+      "decision_steps": 2372,
+      "elapsed_sec": 50.5,
+      "deterministic": true,
+      "seed": 142,
+      "metrics": {
+        "Pursuit/ActiveBridgesAndTunnels": {
+          "mean": 32.0438,
+          "std": 18.2882,
+          "ci95": 2.8338,
+          "n": 160
+        },
+        "Pursuit/ActiveBuildings": {
+          "mean": 1014.3438,
+          "std": 667.5195,
+          "ci95": 103.4332,
+          "n": 160
+        },
+        "Pursuit/ActiveHazards": {
+          "mean": 4.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/ActiveTargetZones": {
+          "mean": 2.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/AllInterceptorsCrashRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/BreachRate": {
+          "mean": 0.4813,
+          "std": 0.5012,
+          "ci95": 0.0777,
+          "n": 160
+        },
+        "Pursuit/CaptureRate": {
+          "mean": 0.375,
+          "std": 0.4856,
+          "ci95": 0.0753,
+          "n": 160
+        },
+        "Pursuit/EpisodeSteps": {
+          "mean": 1061.7562,
+          "std": 463.2953,
+          "ci95": 71.7884,
+          "n": 160
+        },
+        "Pursuit/InterceptorCrashes": {
+          "mean": 0.0813,
+          "std": 0.2961,
+          "ci95": 0.0459,
+          "n": 160
+        },
+        "Pursuit/IntruderCrashRate": {
+          "mean": 0.0875,
+          "std": 0.2835,
+          "ci95": 0.0439,
+          "n": 160
+        },
+        "Pursuit/IntruderHazardCrashRate": {
+          "mean": 0.0312,
+          "std": 0.1745,
+          "ci95": 0.027,
+          "n": 160
+        },
+        "Pursuit/TeamLosRatio": {
+          "mean": 0.5499,
+          "std": 0.1905,
+          "ci95": 0.0295,
+          "n": 160
+        },
+        "Pursuit/TimeoutRate": {
+          "mean": 0.025,
+          "std": 0.1566,
+          "ci95": 0.0243,
+          "n": 160
+        },
+        "Pursuit/WindStrength": {
+          "mean": 4.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Safety/InterceptorShieldActiveRate": {
+          "mean": 0.0027,
+          "std": 0.0057,
+          "ci95": 0.0009,
+          "n": 160
+        },
+        "Safety/InterceptorShieldMeanStrength": {
+          "mean": 0.0007,
+          "std": 0.0016,
+          "ci95": 0.0003,
+          "n": 160
+        },
+        "Safety/IntruderShieldActiveRate": {
+          "mean": 0.005,
+          "std": 0.0091,
+          "ci95": 0.0014,
+          "n": 160
+        },
+        "Safety/IntruderShieldMeanStrength": {
+          "mean": 0.0021,
+          "std": 0.0036,
+          "ci95": 0.0006,
+          "n": 160
+        },
+        "Tactics/CloseFlankAngleDeg": {
+          "mean": 43.4204,
+          "std": 24.287,
+          "ci95": 3.8611,
+          "n": 152
+        },
+        "Tactics/DetectedEpisodeRate": {
+          "mean": 0.9938,
+          "std": 0.0791,
+          "ci95": 0.0122,
+          "n": 160
+        },
+        "Tactics/EpisodeDurationSec": {
+          "mean": 21.2351,
+          "std": 9.2659,
+          "ci95": 1.4358,
+          "n": 160
+        },
+        "Tactics/FlankAngleDeg": {
+          "mean": 20.906,
+          "std": 12.5502,
+          "ci95": 1.9447,
+          "n": 160
+        },
+        "Tactics/InterceptorSpreadMeters": {
+          "mean": 55.585,
+          "std": 28.7081,
+          "ci95": 4.4484,
+          "n": 160
+        },
+        "Tactics/MeanThrustUsage": {
+          "mean": 0.3761,
+          "std": 0.0224,
+          "ci95": 0.0035,
+          "n": 160
+        },
+        "Tactics/SensorNoiseScale": {
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Tactics/SimToRealScale": {
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Tactics/TimeToFirstDetectionSec": {
+          "mean": 9.3965,
+          "std": 7.5938,
+          "ci95": 1.1804,
+          "n": 159
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "train_rl_pure",
+        "description": "16 Train Cities | Pure RL (Safety Filter OFF) | 4v1",
+        "interceptor_mode": "rl",
+        "district_split": 0,
+        "safety_shield": 0,
+        "active_interceptors": 4,
+        "num_hazards": 4.0,
+        "wind_strength": 4.0,
+        "num_vehicles": 54.0
+      },
+      "episodes": 160,
+      "total_collected_episodes": 160,
+      "decision_steps": 2392,
+      "elapsed_sec": 44.14,
+      "deterministic": true,
+      "seed": 242,
+      "metrics": {
+        "Pursuit/ActiveBridgesAndTunnels": {
+          "mean": 14.7438,
+          "std": 24.1581,
+          "ci95": 3.7433,
+          "n": 160
+        },
+        "Pursuit/ActiveBuildings": {
+          "mean": 669.5375,
+          "std": 292.444,
+          "ci95": 45.3147,
+          "n": 160
+        },
+        "Pursuit/ActiveHazards": {
+          "mean": 4.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/ActiveTargetZones": {
+          "mean": 2.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/AllInterceptorsCrashRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/BreachRate": {
+          "mean": 0.4562,
+          "std": 0.4996,
+          "ci95": 0.0774,
+          "n": 160
+        },
+        "Pursuit/CaptureRate": {
+          "mean": 0.4062,
+          "std": 0.4927,
+          "ci95": 0.0763,
+          "n": 160
+        },
+        "Pursuit/EpisodeSteps": {
+          "mean": 1055.4125,
+          "std": 473.0633,
+          "ci95": 73.3019,
+          "n": 160
+        },
+        "Pursuit/InterceptorCrashes": {
+          "mean": 0.1187,
+          "std": 0.3945,
+          "ci95": 0.0611,
+          "n": 160
+        },
+        "Pursuit/IntruderCrashRate": {
+          "mean": 0.0938,
+          "std": 0.2924,
+          "ci95": 0.0453,
+          "n": 160
+        },
+        "Pursuit/IntruderHazardCrashRate": {
+          "mean": 0.025,
+          "std": 0.1566,
+          "ci95": 0.0243,
+          "n": 160
+        },
+        "Pursuit/TeamLosRatio": {
+          "mean": 0.581,
+          "std": 0.2013,
+          "ci95": 0.0312,
+          "n": 160
+        },
+        "Pursuit/TimeoutRate": {
+          "mean": 0.0187,
+          "std": 0.1361,
+          "ci95": 0.0211,
+          "n": 160
+        },
+        "Pursuit/WindStrength": {
+          "mean": 4.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Safety/InterceptorShieldActiveRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Safety/InterceptorShieldMeanStrength": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Safety/IntruderShieldActiveRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Safety/IntruderShieldMeanStrength": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Tactics/CloseFlankAngleDeg": {
+          "mean": 47.6554,
+          "std": 24.1671,
+          "ci95": 3.8294,
+          "n": 153
+        },
+        "Tactics/DetectedEpisodeRate": {
+          "mean": 0.9688,
+          "std": 0.1745,
+          "ci95": 0.027,
+          "n": 160
+        },
+        "Tactics/EpisodeDurationSec": {
+          "mean": 21.1082,
+          "std": 9.4613,
+          "ci95": 1.466,
+          "n": 160
+        },
+        "Tactics/FlankAngleDeg": {
+          "mean": 20.9027,
+          "std": 10.5719,
+          "ci95": 1.6381,
+          "n": 160
+        },
+        "Tactics/InterceptorSpreadMeters": {
+          "mean": 49.828,
+          "std": 20.8003,
+          "ci95": 3.223,
+          "n": 160
+        },
+        "Tactics/MeanThrustUsage": {
+          "mean": 0.3766,
+          "std": 0.0225,
+          "ci95": 0.0035,
+          "n": 160
+        },
+        "Tactics/SensorNoiseScale": {
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Tactics/SimToRealScale": {
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Tactics/TimeToFirstDetectionSec": {
+          "mean": 8.621,
+          "std": 7.3456,
+          "ci95": 1.1564,
+          "n": 155
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "zeroshot_rl_pure",
+        "description": "4 Unseen Zero-Shot Cities | Pure RL (Safety Filter OFF) | 4v1",
+        "interceptor_mode": "rl",
+        "district_split": 1,
+        "safety_shield": 0,
+        "active_interceptors": 4,
+        "num_hazards": 4.0,
+        "wind_strength": 4.0,
+        "num_vehicles": 54.0
+      },
+      "episodes": 160,
+      "total_collected_episodes": 160,
+      "decision_steps": 2116,
+      "elapsed_sec": 39.05,
+      "deterministic": true,
+      "seed": 342,
+      "metrics": {
+        "Pursuit/ActiveBridgesAndTunnels": {
+          "mean": 32.4188,
+          "std": 19.7237,
+          "ci95": 3.0562,
+          "n": 160
+        },
+        "Pursuit/ActiveBuildings": {
+          "mean": 1051.1063,
+          "std": 681.3462,
+          "ci95": 105.5757,
+          "n": 160
+        },
+        "Pursuit/ActiveHazards": {
+          "mean": 4.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/ActiveTargetZones": {
+          "mean": 2.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/AllInterceptorsCrashRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/BreachRate": {
+          "mean": 0.5,
+          "std": 0.5016,
+          "ci95": 0.0777,
+          "n": 160
+        },
+        "Pursuit/CaptureRate": {
+          "mean": 0.4188,
+          "std": 0.4949,
+          "ci95": 0.0767,
+          "n": 160
+        },
+        "Pursuit/EpisodeSteps": {
+          "mean": 954.2437,
+          "std": 347.8759,
+          "ci95": 53.9039,
+          "n": 160
+        },
+        "Pursuit/InterceptorCrashes": {
+          "mean": 0.0688,
+          "std": 0.2538,
+          "ci95": 0.0393,
+          "n": 160
+        },
+        "Pursuit/IntruderCrashRate": {
+          "mean": 0.05,
+          "std": 0.2186,
+          "ci95": 0.0339,
+          "n": 160
+        },
+        "Pursuit/IntruderHazardCrashRate": {
+          "mean": 0.025,
+          "std": 0.1566,
+          "ci95": 0.0243,
+          "n": 160
+        },
+        "Pursuit/TeamLosRatio": {
+          "mean": 0.5878,
+          "std": 0.2219,
+          "ci95": 0.0344,
+          "n": 160
+        },
+        "Pursuit/TimeoutRate": {
+          "mean": 0.0063,
+          "std": 0.0791,
+          "ci95": 0.0122,
+          "n": 160
+        },
+        "Pursuit/WindStrength": {
+          "mean": 4.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Safety/InterceptorShieldActiveRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Safety/InterceptorShieldMeanStrength": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Safety/IntruderShieldActiveRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Safety/IntruderShieldMeanStrength": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Tactics/CloseFlankAngleDeg": {
+          "mean": 48.1965,
+          "std": 24.1786,
+          "ci95": 3.8694,
+          "n": 150
+        },
+        "Tactics/DetectedEpisodeRate": {
+          "mean": 0.9563,
+          "std": 0.2052,
+          "ci95": 0.0318,
+          "n": 160
+        },
+        "Tactics/EpisodeDurationSec": {
+          "mean": 19.0849,
+          "std": 6.9575,
+          "ci95": 1.0781,
+          "n": 160
+        },
+        "Tactics/FlankAngleDeg": {
+          "mean": 22.4012,
+          "std": 11.5966,
+          "ci95": 1.7969,
+          "n": 160
+        },
+        "Tactics/InterceptorSpreadMeters": {
+          "mean": 55.9077,
+          "std": 28.235,
+          "ci95": 4.3751,
+          "n": 160
+        },
+        "Tactics/MeanThrustUsage": {
+          "mean": 0.377,
+          "std": 0.0233,
+          "ci95": 0.0036,
+          "n": 160
+        },
+        "Tactics/SensorNoiseScale": {
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Tactics/SimToRealScale": {
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Tactics/TimeToFirstDetectionSec": {
+          "mean": 7.1638,
+          "std": 4.9925,
+          "ci95": 0.7911,
+          "n": 153
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "zeroshot_rl_3v1",
+        "description": "4 Unseen Zero-Shot Cities | Degraded Swarm RL (1 Drone Lost) | 3v1",
+        "interceptor_mode": "rl",
+        "district_split": 1,
+        "safety_shield": 1,
+        "active_interceptors": 3,
+        "num_hazards": 4.0,
+        "wind_strength": 4.0,
+        "num_vehicles": 54.0
+      },
+      "episodes": 160,
+      "total_collected_episodes": 160,
+      "decision_steps": 2365,
+      "elapsed_sec": 43.91,
+      "deterministic": true,
+      "seed": 442,
+      "metrics": {
+        "Pursuit/ActiveBridgesAndTunnels": {
+          "mean": 33.6688,
+          "std": 18.5373,
+          "ci95": 2.8724,
+          "n": 160
+        },
+        "Pursuit/ActiveBuildings": {
+          "mean": 1010.6688,
+          "std": 687.5522,
+          "ci95": 106.5373,
+          "n": 160
+        },
+        "Pursuit/ActiveHazards": {
+          "mean": 4.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/ActiveTargetZones": {
+          "mean": 2.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/AllInterceptorsCrashRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/BreachRate": {
+          "mean": 0.6625,
+          "std": 0.4743,
+          "ci95": 0.0735,
+          "n": 160
+        },
+        "Pursuit/CaptureRate": {
+          "mean": 0.2375,
+          "std": 0.4269,
+          "ci95": 0.0661,
+          "n": 160
+        },
+        "Pursuit/EpisodeSteps": {
+          "mean": 1057.9375,
+          "std": 343.3533,
+          "ci95": 53.2031,
+          "n": 160
+        },
+        "Pursuit/InterceptorCrashes": {
+          "mean": 0.0688,
+          "std": 0.2538,
+          "ci95": 0.0393,
+          "n": 160
+        },
+        "Pursuit/IntruderCrashRate": {
+          "mean": 0.075,
+          "std": 0.2642,
+          "ci95": 0.0409,
+          "n": 160
+        },
+        "Pursuit/IntruderHazardCrashRate": {
+          "mean": 0.0187,
+          "std": 0.1361,
+          "ci95": 0.0211,
+          "n": 160
+        },
+        "Pursuit/TeamLosRatio": {
+          "mean": 0.5701,
+          "std": 0.1632,
+          "ci95": 0.0253,
+          "n": 160
+        },
+        "Pursuit/TimeoutRate": {
+          "mean": 0.0063,
+          "std": 0.0791,
+          "ci95": 0.0122,
+          "n": 160
+        },
+        "Pursuit/WindStrength": {
+          "mean": 4.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Safety/InterceptorShieldActiveRate": {
+          "mean": 0.0021,
+          "std": 0.0039,
+          "ci95": 0.0006,
+          "n": 160
+        },
+        "Safety/InterceptorShieldMeanStrength": {
+          "mean": 0.0006,
+          "std": 0.0013,
+          "ci95": 0.0002,
+          "n": 160
+        },
+        "Safety/IntruderShieldActiveRate": {
+          "mean": 0.0066,
+          "std": 0.0123,
+          "ci95": 0.0019,
+          "n": 160
+        },
+        "Safety/IntruderShieldMeanStrength": {
+          "mean": 0.0029,
+          "std": 0.0052,
+          "ci95": 0.0008,
+          "n": 160
+        },
+        "Tactics/CloseFlankAngleDeg": {
+          "mean": 54.0906,
+          "std": 27.9123,
+          "ci95": 4.5433,
+          "n": 145
+        },
+        "Tactics/DetectedEpisodeRate": {
+          "mean": 0.9938,
+          "std": 0.0791,
+          "ci95": 0.0122,
+          "n": 160
+        },
+        "Tactics/EpisodeDurationSec": {
+          "mean": 21.1587,
+          "std": 6.8671,
+          "ci95": 1.0641,
+          "n": 160
+        },
+        "Tactics/FlankAngleDeg": {
+          "mean": 24.5103,
+          "std": 11.8914,
+          "ci95": 1.8426,
+          "n": 160
+        },
+        "Tactics/InterceptorSpreadMeters": {
+          "mean": 53.6777,
+          "std": 27.8692,
+          "ci95": 4.3184,
+          "n": 160
+        },
+        "Tactics/MeanThrustUsage": {
+          "mean": 0.3923,
+          "std": 0.0261,
+          "ci95": 0.0041,
+          "n": 160
+        },
+        "Tactics/SensorNoiseScale": {
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Tactics/SimToRealScale": {
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Tactics/TimeToFirstDetectionSec": {
+          "mean": 8.5133,
+          "std": 5.4146,
+          "ci95": 0.8416,
+          "n": 159
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "train_classical_pn",
+        "description": "16 Train Cities | Classical 3D Proportional Nav + LiDAR APF | 4v1",
+        "interceptor_mode": "classical_pn",
+        "district_split": 0,
+        "safety_shield": 1,
+        "active_interceptors": 4,
+        "num_hazards": 4.0,
+        "wind_strength": 4.0,
+        "num_vehicles": 54.0
+      },
+      "episodes": 160,
+      "total_collected_episodes": 160,
+      "decision_steps": 1642,
+      "elapsed_sec": 41.61,
+      "deterministic": true,
+      "seed": 542,
+      "metrics": {
+        "Pursuit/ActiveBridgesAndTunnels": {
+          "mean": 16.6,
+          "std": 28.5232,
+          "ci95": 4.4197,
+          "n": 160
+        },
+        "Pursuit/ActiveBuildings": {
+          "mean": 698.9125,
+          "std": 320.0091,
+          "ci95": 49.5859,
+          "n": 160
+        },
+        "Pursuit/ActiveHazards": {
+          "mean": 4.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/ActiveTargetZones": {
+          "mean": 2.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/AllInterceptorsCrashRate": {
+          "mean": 0.0125,
+          "std": 0.1115,
+          "ci95": 0.0173,
+          "n": 160
+        },
+        "Pursuit/BreachRate": {
+          "mean": 0.1062,
+          "std": 0.3091,
+          "ci95": 0.0479,
+          "n": 160
+        },
+        "Pursuit/CaptureRate": {
+          "mean": 0.8625,
+          "std": 0.3455,
+          "ci95": 0.0535,
+          "n": 160
+        },
+        "Pursuit/EpisodeSteps": {
+          "mean": 702.825,
+          "std": 344.8249,
+          "ci95": 53.4312,
+          "n": 160
+        },
+        "Pursuit/InterceptorCrashes": {
+          "mean": 0.225,
+          "std": 0.6034,
+          "ci95": 0.0935,
+          "n": 160
+        },
+        "Pursuit/IntruderCrashRate": {
+          "mean": 0.0063,
+          "std": 0.0791,
+          "ci95": 0.0122,
+          "n": 160
+        },
+        "Pursuit/IntruderHazardCrashRate": {
+          "mean": 0.0063,
+          "std": 0.0791,
+          "ci95": 0.0122,
+          "n": 160
+        },
+        "Pursuit/TeamLosRatio": {
+          "mean": 0.5476,
+          "std": 0.1735,
+          "ci95": 0.0269,
+          "n": 160
+        },
+        "Pursuit/TimeoutRate": {
+          "mean": 0.0063,
+          "std": 0.0791,
+          "ci95": 0.0122,
+          "n": 160
+        },
+        "Pursuit/WindStrength": {
+          "mean": 4.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Safety/InterceptorShieldActiveRate": {
+          "mean": 0.0037,
+          "std": 0.0066,
+          "ci95": 0.001,
+          "n": 160
+        },
+        "Safety/InterceptorShieldMeanStrength": {
+          "mean": 0.0014,
+          "std": 0.0029,
+          "ci95": 0.0005,
+          "n": 160
+        },
+        "Safety/IntruderShieldActiveRate": {
+          "mean": 0.0023,
+          "std": 0.0092,
+          "ci95": 0.0014,
+          "n": 160
+        },
+        "Safety/IntruderShieldMeanStrength": {
+          "mean": 0.0011,
+          "std": 0.0028,
+          "ci95": 0.0004,
+          "n": 160
+        },
+        "Tactics/CloseFlankAngleDeg": {
+          "mean": 77.2667,
+          "std": 39.6492,
+          "ci95": 8.4791,
+          "n": 84
+        },
+        "Tactics/DetectedEpisodeRate": {
+          "mean": 0.9875,
+          "std": 0.1115,
+          "ci95": 0.0173,
+          "n": 160
+        },
+        "Tactics/EpisodeDurationSec": {
+          "mean": 14.0565,
+          "std": 6.8965,
+          "ci95": 1.0686,
+          "n": 160
+        },
+        "Tactics/FlankAngleDeg": {
+          "mean": 21.359,
+          "std": 12.1998,
+          "ci95": 1.8904,
+          "n": 160
+        },
+        "Tactics/InterceptorSpreadMeters": {
+          "mean": 73.4821,
+          "std": 21.71,
+          "ci95": 3.364,
+          "n": 160
+        },
+        "Tactics/MeanThrustUsage": {
+          "mean": 0.4009,
+          "std": 0.0289,
+          "ci95": 0.0045,
+          "n": 160
+        },
+        "Tactics/SensorNoiseScale": {
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Tactics/SimToRealScale": {
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Tactics/TimeToFirstDetectionSec": {
+          "mean": 6.4777,
+          "std": 5.2963,
+          "ci95": 0.8258,
+          "n": 158
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "zeroshot_classical_pn",
+        "description": "4 Unseen Zero-Shot Cities | Classical 3D Proportional Nav + LiDAR APF | 4v1",
+        "interceptor_mode": "classical_pn",
+        "district_split": 1,
+        "safety_shield": 1,
+        "active_interceptors": 4,
+        "num_hazards": 4.0,
+        "wind_strength": 4.0,
+        "num_vehicles": 54.0
+      },
+      "episodes": 160,
+      "total_collected_episodes": 160,
+      "decision_steps": 1636,
+      "elapsed_sec": 40.7,
+      "deterministic": true,
+      "seed": 642,
+      "metrics": {
+        "Pursuit/ActiveBridgesAndTunnels": {
+          "mean": 31.0625,
+          "std": 19.1583,
+          "ci95": 2.9686,
+          "n": 160
+        },
+        "Pursuit/ActiveBuildings": {
+          "mean": 1098.9562,
+          "std": 672.5951,
+          "ci95": 104.2197,
+          "n": 160
+        },
+        "Pursuit/ActiveHazards": {
+          "mean": 4.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/ActiveTargetZones": {
+          "mean": 2.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/AllInterceptorsCrashRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/BreachRate": {
+          "mean": 0.1,
+          "std": 0.3009,
+          "ci95": 0.0466,
+          "n": 160
+        },
+        "Pursuit/CaptureRate": {
+          "mean": 0.875,
+          "std": 0.3318,
+          "ci95": 0.0514,
+          "n": 160
+        },
+        "Pursuit/EpisodeSteps": {
+          "mean": 697.4688,
+          "std": 281.841,
+          "ci95": 43.6717,
+          "n": 160
+        },
+        "Pursuit/InterceptorCrashes": {
+          "mean": 0.2062,
+          "std": 0.5151,
+          "ci95": 0.0798,
+          "n": 160
+        },
+        "Pursuit/IntruderCrashRate": {
+          "mean": 0.0125,
+          "std": 0.1115,
+          "ci95": 0.0173,
+          "n": 160
+        },
+        "Pursuit/IntruderHazardCrashRate": {
+          "mean": 0.0125,
+          "std": 0.1115,
+          "ci95": 0.0173,
+          "n": 160
+        },
+        "Pursuit/TeamLosRatio": {
+          "mean": 0.5324,
+          "std": 0.1871,
+          "ci95": 0.029,
+          "n": 160
+        },
+        "Pursuit/TimeoutRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/WindStrength": {
+          "mean": 4.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Safety/InterceptorShieldActiveRate": {
+          "mean": 0.003,
+          "std": 0.0063,
+          "ci95": 0.001,
+          "n": 160
+        },
+        "Safety/InterceptorShieldMeanStrength": {
+          "mean": 0.0011,
+          "std": 0.003,
+          "ci95": 0.0005,
+          "n": 160
+        },
+        "Safety/IntruderShieldActiveRate": {
+          "mean": 0.0018,
+          "std": 0.007,
+          "ci95": 0.0011,
+          "n": 160
+        },
+        "Safety/IntruderShieldMeanStrength": {
+          "mean": 0.0011,
+          "std": 0.0029,
+          "ci95": 0.0004,
+          "n": 160
+        },
+        "Tactics/CloseFlankAngleDeg": {
+          "mean": 77.7183,
+          "std": 44.6663,
+          "ci95": 10.1089,
+          "n": 75
+        },
+        "Tactics/DetectedEpisodeRate": {
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Tactics/EpisodeDurationSec": {
+          "mean": 13.9494,
+          "std": 5.6368,
+          "ci95": 0.8734,
+          "n": 160
+        },
+        "Tactics/FlankAngleDeg": {
+          "mean": 21.2958,
+          "std": 12.5379,
+          "ci95": 1.9428,
+          "n": 160
+        },
+        "Tactics/InterceptorSpreadMeters": {
+          "mean": 85.6272,
+          "std": 29.013,
+          "ci95": 4.4956,
+          "n": 160
+        },
+        "Tactics/MeanThrustUsage": {
+          "mean": 0.4031,
+          "std": 0.0283,
+          "ci95": 0.0044,
+          "n": 160
+        },
+        "Tactics/SensorNoiseScale": {
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Tactics/SimToRealScale": {
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Tactics/TimeToFirstDetectionSec": {
+          "mean": 6.9246,
+          "std": 5.1087,
+          "ci95": 0.7916,
+          "n": 160
+        }
+      }
+    },
+    {
+      "scenario": {
+        "name": "zeroshot_classical_pn_pure",
+        "description": "4 Unseen Zero-Shot Cities | Classical 3D PN + APF (Safety Filter OFF) | 4v1",
+        "interceptor_mode": "classical_pn",
+        "district_split": 1,
+        "safety_shield": 0,
+        "active_interceptors": 4,
+        "num_hazards": 4.0,
+        "wind_strength": 4.0,
+        "num_vehicles": 54.0
+      },
+      "episodes": 160,
+      "total_collected_episodes": 161,
+      "decision_steps": 1598,
+      "elapsed_sec": 35.31,
+      "deterministic": true,
+      "seed": 742,
+      "metrics": {
+        "Pursuit/ActiveBridgesAndTunnels": {
+          "mean": 32.4438,
+          "std": 19.0335,
+          "ci95": 2.9493,
+          "n": 160
+        },
+        "Pursuit/ActiveBuildings": {
+          "mean": 1050.2625,
+          "std": 681.5647,
+          "ci95": 105.6095,
+          "n": 160
+        },
+        "Pursuit/ActiveHazards": {
+          "mean": 4.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/ActiveTargetZones": {
+          "mean": 2.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/AllInterceptorsCrashRate": {
+          "mean": 0.0125,
+          "std": 0.1115,
+          "ci95": 0.0173,
+          "n": 160
+        },
+        "Pursuit/BreachRate": {
+          "mean": 0.0813,
+          "std": 0.2741,
+          "ci95": 0.0425,
+          "n": 160
+        },
+        "Pursuit/CaptureRate": {
+          "mean": 0.8688,
+          "std": 0.3387,
+          "ci95": 0.0525,
+          "n": 160
+        },
+        "Pursuit/EpisodeSteps": {
+          "mean": 668.8375,
+          "std": 280.9738,
+          "ci95": 43.5373,
+          "n": 160
+        },
+        "Pursuit/InterceptorCrashes": {
+          "mean": 0.2188,
+          "std": 0.6211,
+          "ci95": 0.0962,
+          "n": 160
+        },
+        "Pursuit/IntruderCrashRate": {
+          "mean": 0.0187,
+          "std": 0.1361,
+          "ci95": 0.0211,
+          "n": 160
+        },
+        "Pursuit/IntruderHazardCrashRate": {
+          "mean": 0.0187,
+          "std": 0.1361,
+          "ci95": 0.0211,
+          "n": 160
+        },
+        "Pursuit/TeamLosRatio": {
+          "mean": 0.5351,
+          "std": 0.1821,
+          "ci95": 0.0282,
+          "n": 160
+        },
+        "Pursuit/TimeoutRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Pursuit/WindStrength": {
+          "mean": 4.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 160
+        },
+        "Safety/InterceptorShieldActiveRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 161
+        },
+        "Safety/InterceptorShieldMeanStrength": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 161
+        },
+        "Safety/IntruderShieldActiveRate": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 161
+        },
+        "Safety/IntruderShieldMeanStrength": {
+          "mean": 0.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 161
+        },
+        "Tactics/CloseFlankAngleDeg": {
+          "mean": 82.9262,
+          "std": 41.6261,
+          "ci95": 9.2977,
+          "n": 77
+        },
+        "Tactics/DetectedEpisodeRate": {
+          "mean": 0.9752,
+          "std": 0.1561,
+          "ci95": 0.0241,
+          "n": 161
+        },
+        "Tactics/EpisodeDurationSec": {
+          "mean": 13.3453,
+          "std": 5.616,
+          "ci95": 0.8675,
+          "n": 161
+        },
+        "Tactics/FlankAngleDeg": {
+          "mean": 21.4636,
+          "std": 12.2168,
+          "ci95": 1.8871,
+          "n": 161
+        },
+        "Tactics/InterceptorSpreadMeters": {
+          "mean": 80.5751,
+          "std": 27.6109,
+          "ci95": 4.2651,
+          "n": 161
+        },
+        "Tactics/MeanThrustUsage": {
+          "mean": 0.4044,
+          "std": 0.0287,
+          "ci95": 0.0044,
+          "n": 161
+        },
+        "Tactics/SensorNoiseScale": {
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 161
+        },
+        "Tactics/SimToRealScale": {
+          "mean": 1.0,
+          "std": 0.0,
+          "ci95": 0.0,
+          "n": 161
+        },
+        "Tactics/TimeToFirstDetectionSec": {
+          "mean": 6.3117,
+          "std": 4.3401,
+          "ci95": 0.6789,
+          "n": 157
+        }
+      }
+    }
+  ],
+  "markdown_table": "| Scenario | Episodes | Capture % | Breach % | Intruder Crash % | Interc. Crashes / Ep | Interc. Shield % | Close Flank (deg) | Mean Duration (s) | Avg Buildings |\n| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |\n| 16 Train Cities | MA-POCA+LSTM RL | Safety Filter ON | 4v1 | 160 | 35.0 +/- 7.4 | 55.6 +/- 7.7 | 5.0 +/- 3.4 | 0.025 | 0.2 +/- 0.1 | 46.4 | 20.8 | 726 |\n| 4 Unseen Zero-Shot Cities | MA-POCA+LSTM RL | Safety Filter ON | 4v1 | 160 | 37.5 +/- 7.5 | 48.1 +/- 7.8 | 8.8 +/- 4.4 | 0.081 | 0.3 +/- 0.1 | 43.4 | 21.2 | 1014 |\n| 16 Train Cities | Pure RL (Safety Filter OFF) | 4v1 | 160 | 40.6 +/- 7.6 | 45.6 +/- 7.7 | 9.4 +/- 4.5 | 0.119 | 0.0 +/- 0.0 | 47.7 | 21.1 | 670 |\n| 4 Unseen Zero-Shot Cities | Pure RL (Safety Filter OFF) | 4v1 | 160 | 41.9 +/- 7.7 | 50.0 +/- 7.8 | 5.0 +/- 3.4 | 0.069 | 0.0 +/- 0.0 | 48.2 | 19.1 | 1051 |\n| 4 Unseen Zero-Shot Cities | Degraded Swarm RL (1 Drone Lost) | 3v1 | 160 | 23.8 +/- 6.6 | 66.2 +/- 7.3 | 7.5 +/- 4.1 | 0.069 | 0.2 +/- 0.1 | 54.1 | 21.2 | 1011 |\n| 16 Train Cities | Classical 3D Proportional Nav + LiDAR APF | 4v1 | 160 | 86.2 +/- 5.3 | 10.6 +/- 4.8 | 0.6 +/- 1.2 | 0.225 | 0.4 +/- 0.1 | 77.3 | 14.1 | 699 |\n| 4 Unseen Zero-Shot Cities | Classical 3D Proportional Nav + LiDAR APF | 4v1 | 160 | 87.5 +/- 5.1 | 10.0 +/- 4.7 | 1.2 +/- 1.7 | 0.206 | 0.3 +/- 0.1 | 77.7 | 13.9 | 1099 |\n| 4 Unseen Zero-Shot Cities | Classical 3D PN + APF (Safety Filter OFF) | 4v1 | 160 | 86.9 +/- 5.2 | 8.1 +/- 4.2 | 1.9 +/- 2.1 | 0.219 | 0.0 +/- 0.0 | 82.9 | 13.3 | 1050 |"
+}

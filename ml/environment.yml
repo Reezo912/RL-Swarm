@@ -10,3 +10,7 @@ dependencies:
       - torch==2.2.2+cu121
       - mlagents==1.1.0
       - tensorboard>=2.14
+      - onnxruntime>=1.18
+      - pytest>=8.0
+      - matplotlib>=3.8
+      - Pillow>=10.0

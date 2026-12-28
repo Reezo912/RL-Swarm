@@ -164,6 +164,7 @@ namespace RLSwarm.Editor
             inst.districtId = id;
             inst.displayName = data.displayName;
             inst.difficulty = data.difficulty;
+            inst.isHoldoutEval = string.Equals(data.split, "eval", System.StringComparison.OrdinalIgnoreCase);
             inst.elevationGridSize = data.elevationGridSize;
             inst.elevationSpanMeters = data.elevationSpanMeters > 1f ? data.elevationSpanMeters : OsmPolygonUtils.OrthoSpanMeters;
             inst.maxElevation = data.maxElevation;

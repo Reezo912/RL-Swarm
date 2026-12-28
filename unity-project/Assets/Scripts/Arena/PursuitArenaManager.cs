@@ -137,6 +137,13 @@ namespace RLSwarm.Arena
         private int _activeNumVehicles;
         private float _currentTrafficClutter;
         private float _simToRealScale;
+        // Evaluation-only EnvironmentParameters (defaults preserve exact training contract):
+        //   district_split: 0 = train cities only (default), 1 = zero-shot hold-out eval cities only, 2 = all cities
+        //   safety_shield_enabled: -1 = keep scene/[B] setting (default), 0 = force OFF (Pure RL), 1 = force ON
+        //   active_interceptors: number of active defenders (default 4; set 3 for 3v1 degraded-swarm evaluation)
+        private int _districtSplit;
+        private int _safetyShieldOverride = -1;
+        private int _activeInterceptors = MaxTrackedInterceptors;
 
         // Sim-to-Real Point 1: Swarm Data-Link ring-buffer (40-200ms latency + mesh packet drops, zero GC)
         private const int DatalinkHistoryLen = 16;
@@ -494,25 +501,42 @@ namespace RLSwarm.Arena
             }
 
             // 5. Spawn 3 Interceptors close to the protected Helipads (10-38m defensive ring) so they launch into active mobile patrol.
-            int count = interceptorAgents.Count;
+            int totalInterceptors = interceptorAgents.Count;
+            int activeCount = Mathf.Clamp(_activeInterceptors, 1, Mathf.Max(1, totalInterceptors));
             float baseAngle = Random.Range(0f, 360f);
             float minInterDistFromIntruder = Mathf.Lerp(16.0f, 80.0f, scale);
             float guardMinR = Mathf.Lerp(10.0f, 15.0f, scale);
             float guardMaxR = Mathf.Lerp(18.0f, 28.0f, scale);
             bool startBlind = _occlusionEnabled && _blindStart;
 
-            var spawnedPositions = new List<Vector3>(count + 1) { intruderPos };
+            if (_safetyShieldOverride >= 0 && intruderAgent != null && intruderAgent.safetyShield != null)
+            {
+                intruderAgent.safetyShield.enableSafetyShield = _safetyShieldOverride > 0;
+            }
 
-            for (int i = 0; i < count; i++)
+            var spawnedPositions = new List<Vector3>(activeCount + 1) { intruderPos };
+
+            for (int i = 0; i < totalInterceptors; i++)
             {
                 InterceptorAgent agent = interceptorAgents[i];
                 if (agent == null) continue;
+
+                if (_safetyShieldOverride >= 0 && agent.safetyShield != null)
+                {
+                    agent.safetyShield.enableSafetyShield = _safetyShieldOverride > 0;
+                }
+
+                if (i >= activeCount)
+                {
+                    agent.gameObject.SetActive(false);
+                    continue;
+                }
 
                 Vector3 guardAnchor = _activeTargetPositions.Count > 0
                     ? _activeTargetPositions[i % _activeTargetPositions.Count]
                     : anchorCenter;
 
-                float angleDeg = baseAngle + (360f / Mathf.Max(1, count)) * i + Random.Range(-18f, 18f);
+                float angleDeg = baseAngle + (360f / Mathf.Max(1, activeCount)) * i + Random.Range(-18f, 18f);
                 Vector3 spawnPos = FindClearGuardSpawn(guardAnchor, angleDeg, guardMinR, guardMaxR, intruderPos, minInterDistFromIntruder, spawnedPositions);
                 spawnedPositions.Add(spawnPos);
                 // In blind C-UAS surveillance mode, defenders face OUTWARD covering their 120deg sector (no spoiler orientation!)
@@ -602,9 +626,24 @@ namespace RLSwarm.Arena
                 var candidates = new List<int>(osmDistricts.Count);
                 for (int i = 0; i < osmDistricts.Count; i++)
                 {
-                    if (osmDistricts[i] != null && osmDistricts[i].difficulty <= maxDiff)
+                    OsmDistrictInstance d = osmDistricts[i];
+                    if (d == null) continue;
+                    bool matchesSplit = _districtSplit == 2 ||
+                                        (_districtSplit == 1 ? d.isHoldoutEval : !d.isHoldoutEval);
+                    if (matchesSplit && d.difficulty <= maxDiff)
                     {
                         candidates.Add(i);
+                    }
+                }
+                if (candidates.Count == 0)
+                {
+                    for (int i = 0; i < osmDistricts.Count; i++)
+                    {
+                        OsmDistrictInstance d = osmDistricts[i];
+                        if (d == null) continue;
+                        bool matchesSplit = _districtSplit == 2 ||
+                                            (_districtSplit == 1 ? d.isHoldoutEval : !d.isHoldoutEval);
+                        if (matchesSplit) candidates.Add(i);
                     }
                 }
                 if (candidates.Count == 0)
@@ -667,6 +706,10 @@ namespace RLSwarm.Arena
                 _sensorNoiseScale = Mathf.Clamp(p.GetWithDefault("sensor_noise_scale", defaultSensorNoiseScale), 0f, 2f);
                 _activeNumVehicles = Mathf.Clamp(Mathf.RoundToInt(p.GetWithDefault("num_vehicles", defaultNumVehicles)), 0, (trafficManager != null ? trafficManager.maxVehiclePool : 112));
                 _simToRealScale = Mathf.Clamp01(p.GetWithDefault("sim_to_real_scale", defaultSimToRealScale));
+                _districtSplit = Mathf.Clamp(Mathf.RoundToInt(p.GetWithDefault("district_split", 0f)), 0, 2);
+                _safetyShieldOverride = Mathf.RoundToInt(p.GetWithDefault("safety_shield_enabled", -1f));
+                int maxInter = interceptorAgents != null && interceptorAgents.Count > 0 ? interceptorAgents.Count : MaxTrackedInterceptors;
+                _activeInterceptors = Mathf.Clamp(Mathf.RoundToInt(p.GetWithDefault("active_interceptors", maxInter)), 1, maxInter);
             }
             else
             {
@@ -684,6 +727,9 @@ namespace RLSwarm.Arena
                 _sensorNoiseScale = Mathf.Clamp(defaultSensorNoiseScale, 0f, 2f);
                 _activeNumVehicles = Mathf.Clamp(defaultNumVehicles, 0, (trafficManager != null ? trafficManager.maxVehiclePool : 112));
                 _simToRealScale = Mathf.Clamp01(defaultSimToRealScale);
+                _districtSplit = 0;
+                _safetyShieldOverride = -1;
+                _activeInterceptors = interceptorAgents != null && interceptorAgents.Count > 0 ? interceptorAgents.Count : MaxTrackedInterceptors;
             }
 
             // Google 3D Tiles photogrammetry already contains real street vehicles; synthetic flat-OSM cars
@@ -698,7 +744,14 @@ namespace RLSwarm.Arena
         {
             if (_activeOsmDistrict != null && _activeOsmDistrict.HasTerrainElevation)
             {
-                return _activeOsmDistrict.SampleGroundHeightWorld(worldPos);
+                float h = _activeOsmDistrict.SampleGroundHeightWorld(worldPos);
+                // CesiumGeoreference anchors scene y=0 to the district center's street elevation
+                // rather than the tile's lowest corner, so offset DEM heights relative to center.
+                if (hideOsmVisualMeshes)
+                {
+                    h -= _activeOsmDistrict.SampleGroundHeightLocal(0f, 0f);
+                }
+                return h;
             }
             return transform.position.y;
         }
@@ -2278,7 +2331,8 @@ namespace RLSwarm.Arena
             float interShieldRateSum = 0f;
             float interShieldMeanSum = 0f;
             int interShieldCount = 0;
-            for (int i = 0; i < interceptorAgents.Count; i++)
+            int shieldLimit = Mathf.Clamp(_activeInterceptors, 1, Mathf.Max(1, interceptorAgents.Count));
+            for (int i = 0; i < interceptorAgents.Count && i < shieldLimit; i++)
             {
                 InterceptorAgent a = interceptorAgents[i];
                 if (a == null) continue;

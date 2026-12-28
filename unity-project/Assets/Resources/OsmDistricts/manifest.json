@@ -3,82 +3,122 @@
     {
       "id": "madrid_atocha_delicias",
       "displayName": "Madrid - Atocha, Vias & Delicias",
-      "difficulty": 2
+      "difficulty": 2,
+      "split": "train"
     },
     {
       "id": "madrid_nuevos_ministerios",
       "displayName": "Madrid - Nuevos Ministerios & AZCA",
-      "difficulty": 3
+      "difficulty": 3,
+      "split": "train"
     },
     {
       "id": "bilbao_abando_ria",
       "displayName": "Bilbao - Ria, Puentes & Abando",
-      "difficulty": 1
+      "difficulty": 1,
+      "split": "train"
     },
     {
       "id": "paris_bastille",
       "displayName": "Paris - Place de la Bastille & Canal",
-      "difficulty": 2
+      "difficulty": 2,
+      "split": "train"
     },
     {
       "id": "london_borough_viaducts",
       "displayName": "London - Borough Rail Viaducts & Shard",
-      "difficulty": 3
+      "difficulty": 3,
+      "split": "train"
     },
     {
       "id": "tokyo_shibuya",
       "displayName": "Tokyo - Shibuya Scramble & Overpass",
-      "difficulty": 3
+      "difficulty": 3,
+      "split": "train"
     },
     {
       "id": "barcelona_clot_diagonal",
       "displayName": "Barcelona - Clot, Diagonal & Tranvia",
-      "difficulty": 1
+      "difficulty": 1,
+      "split": "train"
     },
     {
       "id": "zurich_limmat_rail",
       "displayName": "Zurich - Limmat Bridges, Trams & Old Town",
-      "difficulty": 2
+      "difficulty": 2,
+      "split": "train"
     },
     {
       "id": "lisbon_baixa_chiado",
       "displayName": "Lisbon - Baixa, Rossio & Chiado Hills",
-      "difficulty": 3
+      "difficulty": 3,
+      "split": "train"
     },
     {
       "id": "san_francisco_nob_hill",
       "displayName": "San Francisco - Nob Hill & Financial",
-      "difficulty": 3
+      "difficulty": 3,
+      "split": "train"
     },
     {
       "id": "granada_centro_albaicin",
       "displayName": "Granada - Darro Valley & Albaicin",
-      "difficulty": 2
+      "difficulty": 2,
+      "split": "train"
     },
     {
       "id": "rome_trastevere_tiber",
       "displayName": "Rome - Tiber Bridges & Trastevere",
-      "difficulty": 2
+      "difficulty": 2,
+      "split": "train"
     },
     {
       "id": "seoul_gangnam_teheran",
       "displayName": "Seoul - Gangnam & Teheran-ro",
-      "difficulty": 2
+      "difficulty": 2,
+      "split": "train"
     },
     {
       "id": "new_york_midtown_east",
       "displayName": "New York - Midtown & Grand Central",
-      "difficulty": 3
+      "difficulty": 3,
+      "split": "train"
     },
     {
       "id": "edinburgh_old_town",
       "displayName": "Edinburgh - Old Town Ridge & Bridges",
-      "difficulty": 3
+      "difficulty": 3,
+      "split": "train"
     },
     {
       "id": "prague_malastrana_vltava",
       "displayName": "Prague - Vltava Bridges & Mala Strana",
-      "difficulty": 1
+      "difficulty": 1,
+      "split": "train"
+    },
+    {
+      "id": "hong_kong_central_midlevels",
+      "displayName": "Hong Kong - Central & Mid-Levels Slope (Eval)",
+      "difficulty": 3,
+      "split": "eval"
+    },
+    {
+      "id": "amsterdam_jordaan_canals",
+      "displayName": "Amsterdam - Jordaan Canals & Bridges (Eval)",
+      "difficulty": 2,
+      "split": "eval"
+    },
+    {
+      "id": "istanbul_galata_karakoy",
+      "displayName": "Istanbul - Galata Ridge & Golden Horn (Eval)",
+      "difficulty": 3,
+      "split": "eval"
+    },
+    {
+      "id": "chicago_loop_river",
+      "displayName": "Chicago - Loop L-Viaducts & River Canyon (Eval)",
+      "difficulty": 3,
+      "split": "eval"
     }
   ]
 }

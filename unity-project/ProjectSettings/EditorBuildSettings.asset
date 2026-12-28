@@ -9,10 +9,10 @@ EditorBuildSettings:
     path: Assets/Scenes/PursuitTraining.unity
     guid: 793b27b4d2a73fd068d85ea322525184
   - enabled: 1
-    path: Assets/Scenes/PursuitShowcase_Cesium.unity
-    guid: edc3e8f044c2cc46e8bd0c790d342b24
-  - enabled: 1
     path: Assets/Scenes/PursuitDemo.unity
     guid: 7fd0dfb75d873532b9a771cb966afe4d
+  - enabled: 1
+    path: Assets/Scenes/PursuitShowcase_Cesium.unity
+    guid: edc3e8f044c2cc46e8bd0c790d342b24
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0
