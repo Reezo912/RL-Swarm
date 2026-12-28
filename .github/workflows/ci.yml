@@ -10,8 +10,8 @@ jobs:
   python-tests-and-cpp-edge-runner:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - name: Checkout repository (SHA-256 object format compatible)
+        uses: actions/checkout@v7
 
       - name: Set up Python 3.10
         uses: actions/setup-python@v5
@@ -31,7 +31,7 @@ jobs:
 
       - name: Build and run standalone C++17 ONNX Runtime edge inference runner
         run: |
-          cmake -S edge/cpp_onnx_runner -B edge/cpp_onnx_runner/build -DCMAKE_BUILD_TYPE=Release
+          cmake -S edge/cpp_onnx_runner -B edge/cpp_onnx_runner/build -DCMAKE_BUILD_TYPE=Release -DPython3_EXECUTABLE="$(which python)"
           cmake --build edge/cpp_onnx_runner/build -j
           ./edge/cpp_onnx_runner/build/cuas_onnx_runner unity-project/Assets/Models/InterceptorDrone.onnx 1 500 1
           ./edge/cpp_onnx_runner/build/cuas_onnx_runner unity-project/Assets/Models/InterceptorDrone.onnx 4 500 1

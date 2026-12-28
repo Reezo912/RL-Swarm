@@ -11,6 +11,7 @@ if(NOT ONNXRUNTIME_LIB)
     find_library(ONNXRUNTIME_LIB NAMES onnxruntime)
 endif()
 if(NOT ONNXRUNTIME_LIB)
+    set(Python3_FIND_STRATEGY LOCATION)
     find_package(Python3 COMPONENTS Interpreter QUIET)
     if(Python3_FOUND)
         execute_process(
