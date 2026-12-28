@@ -35,4 +35,6 @@ jobs:
           cmake --build edge/cpp_onnx_runner/build -j
           ./edge/cpp_onnx_runner/build/cuas_onnx_runner unity-project/Assets/Models/InterceptorDrone.onnx 1 500 1
           ./edge/cpp_onnx_runner/build/cuas_onnx_runner unity-project/Assets/Models/InterceptorDrone.onnx 4 500 1
+          ./edge/cpp_onnx_runner/build/cuas_onnx_runner unity-project/Assets/Models/InterceptorDrone.onnx 1 500 1 --hybrid
+          ./edge/cpp_onnx_runner/build/cuas_onnx_runner unity-project/Assets/Models/InterceptorDrone.onnx 4 500 1 --hybrid
           ./edge/cpp_onnx_runner/build/cuas_onnx_runner unity-project/Assets/Models/IntruderDrone.onnx 1 500 1

@@ -274,14 +274,199 @@ class ClassicalPNInterceptorPolicy:
         return out
 
 
+class HybridRLPNInterceptorPolicy:
+    """
+    Hierarchical Hybrid Guidance: MA-POCA+LSTM RL -> 3D True Proportional Navigation handoff.
+
+    Uses strictly the exact same non-privileged observations (obs_0, obs_1, obs_2):
+      - Always steps the ONNX LSTM on every tick so recurrent memory stays synchronized.
+      - Maintains 100% MA-POCA+LSTM authority during NO CONTACT patrol, occluded tracking,
+        EW jamming exposure, low-AGL terrain skimming, and cluttered urban canyons.
+      - Smoothly blends (alpha in [0, 1]) into 3D True Proportional Navigation (N=3.5) only
+        when a fresh direct-LOS target track and wide 3D LiDAR clearance are verified.
+    """
+
+    def __init__(
+        self,
+        onnx_path: Path,
+        deterministic: bool = True,
+        d_lo: float = 8.0,
+        d_hi: float = 14.0,
+        fwd_lo: float = 10.0,
+        fwd_hi: float = 16.0,
+        nav_gain: float = 3.5,
+    ) -> None:
+        self.rl = OnnxRecurrentPolicy(onnx_path, deterministic=deterministic)
+        self.pn = ClassicalPNInterceptorPolicy(nav_gain=nav_gain)
+        self.d_lo = d_lo
+        self.d_hi = d_hi
+        self.fwd_lo = fwd_lo
+        self.fwd_hi = fwd_hi
+        self.alpha_sum = 0.0
+        self.tick_count = 0
+
+    def reset_agents(self, agent_ids: np.ndarray) -> None:
+        self.rl.reset_agents(agent_ids)
+
+    def reset_all(self) -> None:
+        self.rl.reset_all()
+        self.alpha_sum = 0.0
+        self.tick_count = 0
+
+    @property
+    def pn_duty_cycle(self) -> float:
+        return self.alpha_sum / max(1, self.tick_count)
+
+    def compute_handoff_alpha(self, lidar_111: np.ndarray, vec_34: np.ndarray) -> float:
+        track_valid = float(vec_34[17]) > 0.5
+        has_los = float(vec_34[15]) > 0.5
+        staleness = float(vec_34[16])
+        jamming = float(vec_34[21])
+        if not (track_valid and has_los and staleness < 0.25 and jamming < 0.20):
+            return 0.0
+
+        r_tgt = _invert_soft_rel(vec_34[9:12], 25.0)
+        dist_tgt = float(np.linalg.norm(r_tgt))
+        agl_norm = float(np.clip(vec_34[3], 0.0, 0.98))
+        agl_m = 20.0 * agl_norm / max(0.02, 1.0 - agl_norm)
+
+        dists, hit_static = _invert_lidar_distances(lidar_111)
+        min_d = float(np.min(dists[hit_static])) if np.any(hit_static) else 45.0
+        fwd_hits = hit_static[:5]
+        fwd_d = float(np.min(dists[:5][fwd_hits])) if np.any(fwd_hits) else 45.0
+
+        c_all = float(np.clip((min_d - self.d_lo) / max(0.5, self.d_hi - self.d_lo), 0.0, 1.0))
+        c_fwd = float(np.clip((fwd_d - self.fwd_lo) / max(0.5, self.fwd_hi - self.fwd_lo), 0.0, 1.0))
+        c_agl = 1.0 if dist_tgt < 12.0 else float(np.clip((agl_m - 6.0) / 4.0, 0.0, 1.0))
+        return c_all * c_fwd * c_agl
+
+    def act(self, agent_ids: np.ndarray, obs_list: list[np.ndarray]) -> np.ndarray:
+        n = len(agent_ids)
+        if n == 0:
+            return np.zeros((0, 4), dtype=np.float32)
+
+        # Step ONNX LSTM unconditionally so recurrent hidden state stays hot across handoffs
+        u_rl = self.rl.act(agent_ids, obs_list)
+        obs_lidar, obs_buf, obs_vec = obs_list[0], obs_list[1], obs_list[2]
+        out = u_rl.copy()
+
+        for i in range(n):
+            alpha = self.compute_handoff_alpha(obs_lidar[i], obs_vec[i])
+            if alpha > 1e-3:
+                u_pn = self.pn._act_single(obs_lidar[i], obs_buf[i], obs_vec[i])
+                out[i] = (1.0 - alpha) * u_rl[i] + alpha * u_pn
+            self.alpha_sum += alpha
+            self.tick_count += 1
+        return np.clip(out, -1.0, 1.0)
+
+
+class ClassicalEvasiveIntruderPolicy:
+    """
+    Non-privileged Classical Evasive Intruder (roof-skimming ingress + lateral FPV/RF jink +
+    3D LiDAR APF + terminal kamikaze dive) consuming strictly obs_0(111), obs_1(16x10), obs_2(21).
+    Used for out-of-distribution (OOD) cross-evaluation against RL, Classical PN, and Hybrid defenders.
+    """
+
+    def __init__(self, ref_speed: float = 17.5) -> None:
+        self.ref_speed = ref_speed
+
+    def reset_agents(self, agent_ids: np.ndarray) -> None:
+        pass
+
+    def reset_all(self) -> None:
+        pass
+
+    def _act_single(self, lidar_111: np.ndarray, buf_16x10: np.ndarray, vec_21: np.ndarray) -> np.ndarray:
+        agl_norm = float(np.clip(vec_21[3], 0.0, 0.98))
+        agl_m = 20.0 * agl_norm / max(0.02, 1.0 - agl_norm)
+        ceil_margin = float(vec_21[5])
+        r_zone = _invert_soft_rel(vec_21[9:12], 25.0)
+        zone_dist = float(np.linalg.norm(r_zone))
+        horiz_zone = math.hypot(float(r_zone[0]), float(r_zone[2]))
+
+        dists, hit_static = _invert_lidar_distances(lidar_111)
+        min_d = float(np.min(dists[hit_static])) if np.any(hit_static) else 45.0
+
+        zone_dir = r_zone / max(zone_dist, 0.5)
+        v_des = zone_dir * self.ref_speed
+        if horiz_zone > 42.0:
+            v_des[1] = float(np.clip((26.0 - agl_m) * 0.55, -5.0, 6.5))
+        elif horiz_zone > 18.0:
+            v_des[1] = float(np.clip((r_zone[1] + 6.0) * 0.45, -7.5, 5.0))
+        else:
+            v_des = zone_dir * self.ref_speed
+
+        evade = np.zeros(3, dtype=np.float32)
+        for idx, row in enumerate(buf_16x10):
+            if row[7] > 0.5:
+                r_p = _invert_soft_rel(row[0:3], 25.0)
+                dp = float(np.linalg.norm(r_p))
+                if 0.2 < dp < 65.0:
+                    away = -r_p / dp
+                    lat = np.array([-away[2], 0.0, away[0]], dtype=np.float32)
+                    ln = float(np.linalg.norm(lat))
+                    if ln > 1e-3:
+                        lat /= ln
+                    side = 1.0 if (idx % 2 == 0) else -1.0
+                    urgency = (65.0 - dp) / 65.0
+                    evade += (away * 0.60 + lat * (0.95 * side)) * (urgency * 14.0)
+            elif row[9] > 0.5:
+                r_h = _invert_soft_rel(row[0:3], 25.0)
+                dh = float(np.linalg.norm(r_h))
+                if 0.2 < dh < 25.0:
+                    evade -= (r_h / dh) * (25.0 - dh) * 1.4
+
+        repulse = np.zeros(3, dtype=np.float32)
+        apf_range = 16.0
+        for k in range(37):
+            if not hit_static[k]:
+                continue
+            d = float(dists[k])
+            if d < apf_range:
+                strength = ((1.0 / max(d, 0.9)) - (1.0 / apf_range)) * 24.0
+                repulse -= LIDAR_DIRS[k] * min(strength, 26.0)
+
+        if np.any(hit_static[:7] & (dists[:7] < 14.0)) and ceil_margin > 0.22:
+            repulse[1] += 10.5
+        if horiz_zone > 16.0 and agl_m < 8.5:
+            repulse[1] += (8.5 - agl_m) * 2.2
+
+        evade_scale = float(np.clip((min_d - 4.0) / 8.0, 0.15, 1.0))
+        v_tot = v_des + evade * evade_scale + repulse
+
+        max_h = self.ref_speed * (0.65 if min_d < 7.0 else 1.0)
+        horiz = math.hypot(float(v_tot[0]), float(v_tot[2]))
+        if horiz > max_h:
+            s = max_h / horiz
+            v_tot[0] *= s
+            v_tot[2] *= s
+
+        act_r = float(np.clip(v_tot[0] / self.ref_speed, -1.0, 1.0))
+        act_u = float(np.clip(v_tot[1] / 8.0, -1.0, 1.0))
+        act_f = float(np.clip(v_tot[2] / self.ref_speed, -1.0, 1.0))
+        yaw_rad = math.atan2(float(v_tot[0]), float(v_tot[2])) if horiz > 0.5 else 0.0
+        act_y = float(np.clip(yaw_rad / 0.85, -1.0, 1.0))
+        return np.array([act_r, act_u, act_f, act_y], dtype=np.float32)
+
+    def act(self, agent_ids: np.ndarray, obs_list: list[np.ndarray]) -> np.ndarray:
+        n = len(agent_ids)
+        if n == 0:
+            return np.zeros((0, 4), dtype=np.float32)
+        out = np.zeros((n, 4), dtype=np.float32)
+        for i in range(n):
+            out[i] = self._act_single(obs_list[0][i], obs_list[1][i], obs_list[2][i])
+        return out
+
+
 @dataclass
 class ScenarioSpec:
     name: str
     description: str
-    interceptor_mode: str  # "rl" | "classical_pn"
+    interceptor_mode: str  # "rl" | "classical_pn" | "hybrid_rl_pn"
     district_split: int    # 0=train(16), 1=eval(4 zero-shot), 2=all(20)
-    safety_shield: int     # 1=ON, 0=OFF (Pure RL)
+    safety_shield: int     # 1=ON, 0=OFF (Pure)
     active_interceptors: int = 4
+    intruder_mode: str = "rl"  # "rl" | "classical_evasive"
     num_hazards: float = 4.0
     wind_strength: float = 4.0
     num_vehicles: float = 54.0
@@ -345,6 +530,51 @@ STANDARD_SCENARIOS: dict[str, ScenarioSpec] = {
         district_split=1,
         safety_shield=0,
     ),
+    "train_hybrid_rl_pn": ScenarioSpec(
+        name="train_hybrid_rl_pn",
+        description="16 Train Cities | Hybrid MA-POCA+LSTM -> 3D PN | Safety Filter ON | 4v1",
+        interceptor_mode="hybrid_rl_pn",
+        district_split=0,
+        safety_shield=1,
+    ),
+    "zeroshot_hybrid_rl_pn": ScenarioSpec(
+        name="zeroshot_hybrid_rl_pn",
+        description="4 Unseen Zero-Shot Cities | Hybrid MA-POCA+LSTM -> 3D PN | Safety Filter ON | 4v1",
+        interceptor_mode="hybrid_rl_pn",
+        district_split=1,
+        safety_shield=1,
+    ),
+    "zeroshot_hybrid_rl_pn_pure": ScenarioSpec(
+        name="zeroshot_hybrid_rl_pn_pure",
+        description="4 Unseen Zero-Shot Cities | Hybrid MA-POCA+LSTM -> 3D PN (Safety Filter OFF) | 4v1",
+        interceptor_mode="hybrid_rl_pn",
+        district_split=1,
+        safety_shield=0,
+    ),
+    "zeroshot_rl_vs_classical_intr": ScenarioSpec(
+        name="zeroshot_rl_vs_classical_intr",
+        description="4 Unseen Zero-Shot Cities | MA-POCA+LSTM RL vs. Classical Evasive Intruder | 4v1",
+        interceptor_mode="rl",
+        intruder_mode="classical_evasive",
+        district_split=1,
+        safety_shield=1,
+    ),
+    "zeroshot_hybrid_vs_classical_intr": ScenarioSpec(
+        name="zeroshot_hybrid_vs_classical_intr",
+        description="4 Unseen Zero-Shot Cities | Hybrid RL -> 3D PN vs. Classical Evasive Intruder | 4v1",
+        interceptor_mode="hybrid_rl_pn",
+        intruder_mode="classical_evasive",
+        district_split=1,
+        safety_shield=1,
+    ),
+    "zeroshot_pn_vs_classical_intr": ScenarioSpec(
+        name="zeroshot_pn_vs_classical_intr",
+        description="4 Unseen Zero-Shot Cities | Classical 3D PN + APF vs. Classical Evasive Intruder | 4v1",
+        interceptor_mode="classical_pn",
+        intruder_mode="classical_evasive",
+        district_split=1,
+        safety_shield=1,
+    ),
 }
 
 
@@ -398,12 +628,18 @@ def run_scenario(
     env_params.set_float_parameter("active_interceptors", float(spec.active_interceptors))
     engine_ch.set_configuration_parameters(time_scale=20.0, quality_level=0)
 
-    inter_policy: Any = (
-        OnnxRecurrentPolicy(interceptor_onnx, deterministic=deterministic)
-        if spec.interceptor_mode == "rl"
-        else ClassicalPNInterceptorPolicy()
+    if spec.interceptor_mode == "rl":
+        inter_policy: Any = OnnxRecurrentPolicy(interceptor_onnx, deterministic=deterministic)
+    elif spec.interceptor_mode == "hybrid_rl_pn":
+        inter_policy = HybridRLPNInterceptorPolicy(interceptor_onnx, deterministic=deterministic)
+    else:
+        inter_policy = ClassicalPNInterceptorPolicy()
+
+    intr_policy: Any = (
+        OnnxRecurrentPolicy(intruder_onnx, deterministic=deterministic)
+        if spec.intruder_mode == "rl"
+        else ClassicalEvasiveIntruderPolicy()
     )
-    intr_policy = OnnxRecurrentPolicy(intruder_onnx, deterministic=deterministic)
 
     env = UnityEnvironment(
         file_name=str(build_path),
@@ -451,6 +687,13 @@ def run_scenario(
     elapsed = time.perf_counter() - t0
     ep_count = len(collected.get("Pursuit/CaptureRate", []))
     metrics = {k: summarize_metric(v[:target_episodes] if k.startswith("Pursuit/") else v) for k, v in sorted(collected.items())}
+    if isinstance(inter_policy, HybridRLPNInterceptorPolicy):
+        metrics["Hybrid/PnHandoffDutyCycle"] = {
+            "mean": round(inter_policy.pn_duty_cycle, 4),
+            "std": 0.0,
+            "ci95": 0.0,
+            "n": int(inter_policy.tick_count),
+        }
     return {
         "scenario": asdict(spec),
         "episodes": min(ep_count, target_episodes),
@@ -499,12 +742,13 @@ def main() -> int:
     parser.add_argument("--build", type=Path, default=DEFAULT_BUILD, help="Path to headless Linux Unity executable.")
     parser.add_argument("--interceptor-onnx", type=Path, default=DEFAULT_MODELS_DIR / "InterceptorDrone.onnx")
     parser.add_argument("--intruder-onnx", type=Path, default=DEFAULT_MODELS_DIR / "IntruderDrone.onnx")
-    parser.add_argument("--suite", choices=["full", "core", "custom"], default="full")
+    parser.add_argument("--suite", choices=["full", "core", "hybrid_and_cross", "custom"], default="full")
     parser.add_argument("--scenario", action="append", choices=sorted(STANDARD_SCENARIOS.keys()), default=[])
     parser.add_argument("--episodes", type=int, default=160, help="Completed episodes per scenario (default: 160).")
     parser.add_argument("--base-port", type=int, default=5110)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--stochastic", action="store_true", help="Use stochastic policy actions instead of deterministic mean.")
+    parser.add_argument("--merge-into", type=Path, default=None, help="Optional existing benchmark JSON to merge new/updated scenarios into.")
     parser.add_argument("--out", type=Path, default=REPO_ROOT / "ml" / "results" / "benchmark_report.json")
     args = parser.parse_args()
 
@@ -514,8 +758,17 @@ def main() -> int:
         selected = [
             STANDARD_SCENARIOS["train_rl_shield_on"],
             STANDARD_SCENARIOS["zeroshot_rl_shield_on"],
-            STANDARD_SCENARIOS["zeroshot_rl_pure"],
+            STANDARD_SCENARIOS["zeroshot_hybrid_rl_pn"],
             STANDARD_SCENARIOS["zeroshot_classical_pn"],
+        ]
+    elif args.suite == "hybrid_and_cross":
+        selected = [
+            STANDARD_SCENARIOS["train_hybrid_rl_pn"],
+            STANDARD_SCENARIOS["zeroshot_hybrid_rl_pn"],
+            STANDARD_SCENARIOS["zeroshot_hybrid_rl_pn_pure"],
+            STANDARD_SCENARIOS["zeroshot_rl_vs_classical_intr"],
+            STANDARD_SCENARIOS["zeroshot_hybrid_vs_classical_intr"],
+            STANDARD_SCENARIOS["zeroshot_pn_vs_classical_intr"],
         ]
     else:
         selected = list(STANDARD_SCENARIOS.values())
@@ -547,7 +800,19 @@ def main() -> int:
         )
         all_results.append(res)
 
-    md = format_markdown_table(all_results)
+    final_results = all_results
+    if args.merge_into is not None and args.merge_into.exists():
+        prev = json.loads(args.merge_into.read_text(encoding="utf-8"))
+        by_name = {r["scenario"]["name"]: r for r in prev.get("results", [])}
+        for r in all_results:
+            by_name[r["scenario"]["name"]] = r
+        ordered = [by_name[k] for k in STANDARD_SCENARIOS if k in by_name]
+        for k, v in by_name.items():
+            if k not in STANDARD_SCENARIOS:
+                ordered.append(v)
+        final_results = ordered
+
+    md = format_markdown_table(final_results)
     print("\n=== BENCHMARK SUMMARY ===\n")
     print(md)
 
@@ -558,7 +823,7 @@ def main() -> int:
         "intruder_onnx": str(args.intruder_onnx),
         "episodes_per_scenario": args.episodes,
         "deterministic": deterministic,
-        "results": all_results,
+        "results": final_results,
         "markdown_table": md,
     }
     args.out.write_text(json.dumps(payload, indent=2), encoding="utf-8")

@@ -16,7 +16,9 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 from benchmark_onnx import benchmark_model  # noqa: E402
 from evaluate import (  # noqa: E402
+    ClassicalEvasiveIntruderPolicy,
     ClassicalPNInterceptorPolicy,
+    HybridRLPNInterceptorPolicy,
     LIDAR_DIRS,
     LIDAR_MAX_RANGES,
     LIDAR_SCALES,
@@ -118,3 +120,82 @@ def test_onnx_policy_schema_statefulness_and_latency(model_name: str, vec_dim: i
     # Single-thread CPU latency must stay well inside 25 Hz (40ms) flight-loop budget (<5ms)
     stats = benchmark_model(model_path, batch_size=1, iters=200, warmup=20, threads=1)
     assert stats["p99_ms"] < 5.0, f"Unexpectedly high ONNX p99 latency: {stats}"
+
+def test_classical_evasive_intruder_ingress_evasion_and_apf() -> None:
+    policy = ClassicalEvasiveIntruderPolicy()
+    lidar_clear = np.zeros((1, 111), dtype=np.float32)
+    lidar_clear[0, 0::3] = 1.0
+    buf_empty = np.zeros((1, 16, 10), dtype=np.float32)
+
+    # Helipad 60m straight ahead, clear sky -> strong forward ingress
+    vec = np.zeros((1, 21), dtype=np.float32)
+    vec[0, 3] = 24.0 / (24.0 + 20.0)
+    vec[0, 5] = 1.0
+    vec[0, 9:12] = np.array([0.0, 0.0, 60.0 / 85.0], dtype=np.float32)
+    act_clear = policy.act(np.array([0]), [lidar_clear, buf_empty, vec])[0]
+    assert act_clear.shape == (4,)
+    assert np.all(np.isfinite(act_clear))
+    assert act_clear[2] > 0.65
+
+    # Detected interceptor straight ahead at 15m -> evasive lateral jink & pullback
+    buf_pursuer = buf_empty.copy()
+    buf_pursuer[0, 0, 0:3] = np.array([0.0, 0.0, 15.0 / 40.0], dtype=np.float32)
+    buf_pursuer[0, 0, 7] = 1.0
+    act_evade = policy.act(np.array([0]), [lidar_clear, buf_pursuer, vec])[0]
+    assert abs(float(act_evade[0])) > 0.25, f"Expected lateral jink away from pursuer, got {act_evade}"
+
+    # Close 2m wall straight ahead -> APF brakes & climbs
+    lidar_wall = lidar_clear.copy()
+    lidar_wall[0, 0] = (2.0 / (2.0 + 8.0)) * LIDAR_SCALES[0]
+    lidar_wall[0, 1] = 1.0
+    act_wall = policy.act(np.array([0]), [lidar_wall, buf_empty, vec])[0]
+    assert act_wall[2] < act_clear[2]
+    assert act_wall[1] > 0.25
+
+
+def test_hybrid_rl_pn_handoff_gates_and_lstm_sync() -> None:
+    model_path = MODELS_DIR / "InterceptorDrone.onnx"
+    hybrid = HybridRLPNInterceptorPolicy(model_path, deterministic=True)
+    pure_rl = OnnxRecurrentPolicy(model_path, deterministic=True)
+
+    lidar_clear = np.zeros((1, 111), dtype=np.float32)
+    lidar_clear[0, 0::3] = 1.0
+    buf_empty = np.zeros((1, 16, 10), dtype=np.float32)
+    aid = np.array([42], dtype=np.int32)
+
+    # 1. NO CONTACT patrol (trackValid=0) -> alpha == 0.0, exact RL action
+    vec_patrol = np.zeros((1, 34), dtype=np.float32)
+    vec_patrol[0, 3] = 20.0 / 40.0
+    vec_patrol[0, 5] = 1.0
+    assert hybrid.compute_handoff_alpha(lidar_clear[0], vec_patrol[0]) == 0.0
+    a_hyb_1 = hybrid.act(aid, [lidar_clear, buf_empty, vec_patrol])
+    a_rl_1 = pure_rl.act(aid, [lidar_clear, buf_empty, vec_patrol])
+    assert np.allclose(a_hyb_1, a_rl_1, atol=1e-5)
+
+    # 2. Occluded or cluttered wall (<8m) -> yields 100% back to RL (alpha == 0.0)
+    vec_los = vec_patrol.copy()
+    vec_los[0, 9:12] = np.array([0.0, 0.0, 30.0 / 55.0], dtype=np.float32)
+    vec_los[0, 15] = 1.0  # hasLos
+    vec_los[0, 16] = 0.0  # fresh track
+    vec_los[0, 17] = 1.0  # trackValid
+    vec_los[0, 29] = 1.0  # isClosest
+    lidar_tight = lidar_clear.copy()
+    lidar_tight[0, 0] = (5.0 / (5.0 + 8.0)) * LIDAR_SCALES[0]
+    lidar_tight[0, 1] = 1.0
+    assert hybrid.compute_handoff_alpha(lidar_tight[0], vec_los[0]) == 0.0
+
+    vec_occluded = vec_los.copy()
+    vec_occluded[0, 15] = 0.0
+    assert hybrid.compute_handoff_alpha(lidar_clear[0], vec_occluded[0]) == 0.0
+
+    # 3. Clear airspace + direct LOS -> alpha == 1.0 (full 3D True PN terminal handoff)
+    assert math.isclose(hybrid.compute_handoff_alpha(lidar_clear[0], vec_los[0]), 1.0, abs_tol=1e-5)
+    a_hyb_2 = hybrid.act(aid, [lidar_clear, buf_empty, vec_los])
+    pure_rl.act(aid, [lidar_clear, buf_empty, vec_los])  # keep pure_rl LSTM stepped in lockstep
+    assert np.all(np.isfinite(a_hyb_2))
+    assert a_hyb_2[0, 2] > 0.7, f"Expected strong 3D PN terminal pursuit, got {a_hyb_2}"
+
+    # 4. Return to NO CONTACT -> LSTM hidden state stayed synchronized during PN handoff!
+    a_hyb_3 = hybrid.act(aid, [lidar_clear, buf_empty, vec_patrol])
+    a_rl_3 = pure_rl.act(aid, [lidar_clear, buf_empty, vec_patrol])
+    assert np.allclose(a_hyb_3, a_rl_3, atol=1e-5), "Hybrid LSTM state desynchronized during PN handoff"

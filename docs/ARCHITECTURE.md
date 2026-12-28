@@ -77,16 +77,27 @@ $$v_{\text{in,max}}(d) = \begin{cases} \sqrt{2 \, a_{\text{brake}} \, (d - d_{\t
 
 Although training uses Unity 6 headless Linux builds (`64` parallel arenas on CUDA), the exported policies are standard self-contained **ONNX** graphs (`1.74 MB` Interceptor, `1.27 MB` Intruder).
 
-`edge/cpp_onnx_runner/` demonstrates Unity-independent C++17 execution over the ONNX Runtime C API with zero per-step heap allocations and persistent LSTM state propagation, achieving **`0.068 ms p50` / `0.122 ms p99` (`14,669 Hz`)** per single interceptor and **`0.110 ms p50` / `0.191 ms p99` (`8,474 Hz`)** for the full 4-drone squad on a single CPU thread (< 0.2% of a 10 Hz companion-computer decision loop sending velocity setpoints to PX4 offboard via MAVSDK / ROS 2 XRCE-DDS).
+`edge/cpp_onnx_runner/` demonstrates Unity-independent C++17 execution over the ONNX Runtime C API with zero per-step heap allocations, persistent LSTM state propagation, and built-in `--hybrid` clearance-gated 3D True PN guidance handoff. On a single CPU thread it achieves **`0.055 ms p50` / `0.091 ms p99` (`17,559 Hz`)** per single interceptor and **`0.110 ms p50` / `0.186 ms p99` (`8,522 Hz`)** for the full 4-drone squad (< 0.2% of a 10 Hz companion-computer decision loop sending velocity setpoints to PX4 offboard via MAVSDK / ROS 2 XRCE-DDS).
 
 ---
 
-## 7. Benchmark Analysis: Safety-Aggression Pareto & Hybrid Guidance
+## 7. Hierarchical Hybrid Guidance (`MA-POCA+LSTM -> 3D True PN`) & 2,240-Episode Benchmark Analysis
 
-Across our 1,280-episode reproducible benchmark (`docs/benchmark_report.json`, `N=160` episodes per scenario), two results stand out:
+### Clearance- & LOS-Gated Terminal Handoff Formulation
+Baseline evaluation revealed a sharp **safety-aggression Pareto trade-off**: `MA-POCA+LSTM` flew safely through dense 3D canyons (`0.6-2.0%` per-drone attrition) but stayed conservative in terminal closure (`35.0-37.5%` capture), whereas full-throttle Classical 3D True PN (`N=3.5`) + LiDAR APF reached `86.2-87.5%` capture at `2.5x-9.0x` higher airframe attrition (`5.2-5.6%/drone`).
 
-1. **Zero-Shot Urban Transfer & Pure-RL Safety**: On 4 geographically unseen cities (`Hong Kong`, `Amsterdam`, `Istanbul`, `Chicago`, averaging ~40% more buildings than training cities), `MA-POCA+LSTM` retains `37.5 +/- 7.5%` capture + `8.8%` intruder crashes with `0.081` interceptor crashes/episode (`2.0%/drone`). Disabling the reactive barrier filter entirely (`Pure RL`) still achieves `41.9 +/- 7.7%` capture with `0.069` crashes/episode (`98.3%` per-drone survival).
-2. **RL vs. Non-Privileged Classical 3D True Proportional Navigation + APF**: Evaluated on strictly identical observations, our tuned Classical 3D TPN (`N=3.5`) + pincer + 3D LiDAR APF controller captures `86.2-87.5%` against the self-play RL intruder, but suffers **`2.5x-9.0x` higher interceptor airframe attrition** (`0.206-0.225` crashes/ep vs. RL's `0.025-0.081` crashes/ep). This exposes both the **safety-aggression Pareto trade-off** and **self-play non-transitivity** (the RL intruder co-evolved solely against RL policies and never saw a full-throttle fixed-gain PN missile law). For production Counter-UAS autonomy, this directly motivates either **PSRO league training** (mixing Classical 3D PN policies into the self-play opponent pool) or a **hybrid architecture** pairing MA-POCA+LSTM urban transit/encirclement with 3D True PN terminal handoff inside clear-LOS engagement cones.
+`HybridRLPNInterceptorPolicy` (`ml/scripts/evaluate.py` and `edge/cpp_onnx_runner/main.cpp --hybrid`) resolves this trade-off without retraining by keeping the ONNX LSTM policy running unconditionally at every tick (preserving recurrent memory across occlusions) and smoothly blending into non-privileged 3D True Proportional Navigation only inside verified clear-air envelopes:
+
+$$\alpha = \mathbb{I}\!\left(\text{valid} \land \text{LOS} \land s_{\text{stale}} < 0.25 \land j_{\text{EW}} < 0.20\right) \cdot \operatorname{clip}\!\left(\frac{d_{\min} - 8}{6}, 0, 1\right) \cdot \operatorname{clip}\!\left(\frac{d_{\text{fwd}} - 10}{6}, 0, 1\right) \cdot c_{\text{AGL}}$$
+
+$$\mathbf{u}_{\text{hybrid}} = (1 - \alpha)\,\mathbf{u}_{\text{MA-POCA+LSTM}} + \alpha\,\mathbf{u}_{\text{3D-PN+APF}}$$
+
+where $d_{\min}$ is minimum static-obstacle distance across all 37 LiDAR rays, $d_{\text{fwd}}$ is minimum frontal-cone (`|az| <= 30 deg`) obstacle distance, and $c_{\text{AGL}} = 1$ inside terminal capture range (`< 12 m`) or $\operatorname{clip}((\text{AGL} - 6)/4, 0, 1)$ otherwise. Whenever LOS drops, EW jamming spikes, or the drone enters a tight building canyon, $\alpha \to 0$ immediately and the already-synchronized `MA-POCA+LSTM` resumes control seamlessly.
+
+### Empirical Findings Across 14 Scenarios (2,240 Episodes, `N=160` Each)
+1. **Pareto Dominance**: On the 16 training cities, Hybrid `MA-POCA+LSTM -> 3D PN` achieves **`80.6 +/- 6.1%` capture** with only **`0.019` crashes/ep (`0.5%/drone`, 11.8x safer than Classical PN)**. On the 4 denser zero-shot hold-out cities (`1,072` avg buildings), it achieves **`82.5 +/- 5.9%` capture (`85.0%` neutralization)** with **`0.056` crashes/ep (`1.4%/drone`, 3.7x safer than Classical PN)** while keeping **`68.8%` of ticks under `MA-POCA+LSTM`** (`31.2%` PN duty cycle). Even with the CBF safety filter completely disabled (`Shield OFF`), Pure Hybrid achieves **`78.1 +/- 6.4%` capture** at `2.3%/drone` attrition (`2.3x` safer than unshielded PN).
+2. **3x2 Out-of-Distribution (OOD) Opponent Cross-Evaluation**: Against a non-privileged `ClassicalEvasiveIntruderPolicy` (roof-skimming ingress + lateral FPV/RF jink + 3D LiDAR APF) never seen during self-play, pure self-play RL's direct capture drops to `17.5%` (though it herds `33.1%` of intruders into crashes for `50.6%` neutralization, leaving `38.8%` breach). **Hybrid `MA-POCA+LSTM -> 3D PN` closes this OOD gap**, achieving **`95.6%` total neutralization** (`71.9%` capture + `23.8%` forced crash) and **`2.5%` breach** at `2.2%/drone` attrition (`1.65x` safer than Classical PN's `3.6%/drone`).
+3. **Future Training Extension (PSRO League Self-Play)**: Injecting both `ClassicalEvasiveIntruderPolicy` and `ClassicalPNInterceptorPolicy` into a Policy-Space Response Oracle (PSRO) training pool is the natural next training stage to harden pure end-to-end RL policies against fixed-law opponents as well.
 
 ---
 
