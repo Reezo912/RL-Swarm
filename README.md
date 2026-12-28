@@ -4,14 +4,24 @@
 [![Unity 6](https://img.shields.io/badge/Unity-6000.0%20LTS-black?logo=unity)](https://unity.com/)
 [![ML-Agents](https://img.shields.io/badge/ML--Agents-4.0%20%2F%201.1.0-blue)](https://github.com/Unity-Technologies/ml-agents)
 [![ONNX Edge C++17](https://img.shields.io/badge/Edge%20C%2B%2B17%20Hybrid-0.055ms%20p50%20%7C%2017.5kHz-brightgreen)](edge/cpp_onnx_runner/README.md)
+[![Wiki](https://img.shields.io/badge/Engineering%20Wiki-EN%20%7C%20ES%20(80%20pages)-orange)](https://github.com/Reezo912/RL-Swarm/wiki)
 
 **RL-Swarm** is a decentralized multi-agent reinforcement learning (**MARL**), hierarchical hybrid guidance, evaluation, and C++17 edge-deployment stack for **asymmetric 4v1 urban Counter-UAS (anti-drone)** interception across **20 real-world OpenStreetMap + bare-earth DEM cities** (`16` training districts + `4` geographically unseen zero-shot hold-out cities) and live **Cesium Google Photorealistic 3D Tiles**.
+
+> **Documentation & Deep Dive:** Browse the **[Engineering Wiki (English)](https://github.com/Reezo912/RL-Swarm/wiki)** · **[Wiki en Español](https://github.com/Reezo912/RL-Swarm/wiki/es)** · **[`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)**.
 
 <p align="center">
   <img src="docs/assets/cesium_demo.gif" alt="RL-Swarm 4v1 Counter-UAS Swarm Intercept on Live Google Photorealistic 3D Tiles (Cesium)" width="880" />
   <br />
   <em>Live 4v1 Counter-UAS swarm engagement (<code>SWARM ALERT</code> / EO-IR lock) flying directly against Google Photorealistic 3D Tiles photogrammetry in Unity 6 + Cesium.</em>
 </p>
+
+<details>
+<summary><strong>Watch the full 7m 46s technical overview video (English subtitles)</strong> · <a href="https://github.com/Reezo912/RL-Swarm/wiki/es--overview">Versión con subtítulos en español</a></summary>
+
+https://github.com/user-attachments/assets/cc80f875-4dad-45db-aa8f-287090a5450d
+
+</details>
 
 ---
 
